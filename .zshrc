@@ -9,16 +9,17 @@ eval "$(shadowenv init zsh)"
 export PATH=/usr/local/bin:$PATH
 alias pip='pip3'
 alias python='python3'
+alias tags='ctags -R'
 export XDG_CONFIG_HOME=~/.config
 . /usr/local/lib/python3.7/site-packages/powerline/bindings/zsh/powerline.zsh
-export EDITOR=/usr/bin/vim
+export EDITOR=/usr/local/bin/vim
 alias k=kubectl
+alias g=git
 autoload -U compinit && compinit
 zmodload -i zsh/complist
 
 bindkey "\e[3~" delete-char
 alias "dev testall"="source dev.sh && TERM=color dev test SUITE=all"
-alias vim="vim 2>/dev/null"
 export GOPATH=/Users/me
 export FZF_DEFAULT_COMMAND="find . -path '*/\.*' -type d -prune -o -type f -print -o -type l -print 2> /dev/null | sed s/^..//"
 
@@ -34,3 +35,13 @@ if [ -f '/Users/me/Downloads/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/me
 if [ -f '/Users/me/Downloads/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/me/Downloads/google-cloud-sdk/completion.zsh.inc'; fi
 
 export PATH=$GOPATH/bin:$PATH
+
+
+export PATH="/usr/local/opt/openssl@1.1/bin:$PATH"
+alias ls='ls -G'
+export PATH="/usr/local/sbin:$PATH"
+
+export LDFLAGS="-L/usr/local/opt/openssl@1.1/lib"
+export CPPFLAGS="-I/usr/local/opt/openssl@1.1/include"
+export PKG_CONFIG_PATH="PKG_CONFIG_PATH:/usr/local/opt/openssl@1.1/lib/pkgconfig"
+
