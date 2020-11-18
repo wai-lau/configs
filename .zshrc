@@ -32,7 +32,7 @@ alias snapfind='k get pods | grep snapshot | awk '\''{print $1}'\'''
 alias snap='k exec -it $(snapfind) -- sh --login'
 
 export XDG_CONFIG_HOME=~/.config
-. /usr/local/lib/python3.7/site-packages/powerline/bindings/zsh/powerline.zsh
+. /Users/me/Library/Python/3.9/lib/python/site-packages/powerline/bindings/zsh/powerline.zsh
 export EDITOR=/usr/local/bin/vim
 alias k=kubectl
 alias g=git
