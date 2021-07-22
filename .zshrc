@@ -1,4 +1,5 @@
 bindkey -e
+bindkey -r "^V"
 # load dev, but only if present and the shell is interactive
 if [[ -f /opt/dev/dev.sh ]] && [[ $- == *i* ]]; then
   source /opt/dev/dev.sh
@@ -34,10 +35,12 @@ f () {
 
 alias snapfind='k get pods | grep snapshot | awk '\''{print $1}'\'''
 alias snap='k exec -it $(snapfind) -- sh --login'
+alias dc='docker-compose'
+alias d='docker'
 
 export XDG_CONFIG_HOME=~/.config
-. /Users/me/Library/Python/3.9/lib/python/site-packages/powerline/bindings/zsh/powerline.zsh
-export EDITOR=/usr/local/bin/vim
+. /usr/local/lib/python3.8/site-packages/powerline/bindings/zsh/powerline.zsh
+export EDITOR=/usr/bin/vim
 export SKIP_RAILGUN_CHECK=1
 alias k=kubectl
 alias g=git
@@ -66,9 +69,12 @@ export PATH=$GOPATH/bin:$PATH
 export PATH="/usr/local/opt/openssl@1.1/bin:$PATH"
 alias ls='ls -G'
 export PATH="/usr/local/sbin:$PATH"
+export PATH="/usr/local/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/bin:$PATH"
 
 export LDFLAGS="-L/usr/local/opt/openssl@1.1/lib"
 export CPPFLAGS="-I/usr/local/opt/openssl@1.1/include"
 export PKG_CONFIG_PATH="PKG_CONFIG_PATH:/usr/local/opt/openssl@1.1/lib/pkgconfig"
 
 if [ -e /Users/me/.nix-profile/etc/profile.d/nix.sh ]; then . /Users/me/.nix-profile/etc/profile.d/nix.sh; fi # added by Nix installer
+
+[[ -f /opt/dev/sh/chruby/chruby.sh ]] && type chruby >/dev/null 2>&1 || chruby () { source /opt/dev/sh/chruby/chruby.sh; chruby "$@"; }
