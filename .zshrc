@@ -28,6 +28,7 @@ alias dc='docker-compose'
 
 export XDG_CONFIG_HOME=~/.config
 export EDITOR=/usr/bin/vim
+export GITHUB_USER=wai-lau
 
 autoload -U compinit && compinit
 zmodload -i zsh/complist
@@ -53,6 +54,7 @@ export GOPROXY=https://gomodules.example.com/
 export GONOSUMDB=github.example.com
 export GOPATH=$HOME/go
 export PATH=$GOPATH/bin:$PATH
+
 
 # assume-role
 # ———————————
