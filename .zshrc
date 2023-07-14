@@ -80,7 +80,18 @@ export PATH=$GOPATH/bin:$PATH
 [ -f $GOPATH/bin/assume-role ] && eval "$($GOPATH/bin/assume-role -init)"
 
 export MONOREPO_PATH="/Users/me/src/repo"
+source $MONOREPO_PATH/scripts/rc/rc.sh
 eval "ssh-add -A 2>/dev/null;"
 
 ulimit -n 10240
 
+source $HOME/.alias.zsh    # load aliases
+source $HOME/.local.zsh    # load environment variables and secret keys
+
+# Brew
+# ————
+export PATH=/opt/homebrew/bin:$PATH
+
+# Work
+# ————————
+export PATH="$HOME/.local/bin:$PATH"
