@@ -62,4 +62,6 @@ alias fl='fh view-local'
 alias tags='ctags -R .'
 alias g='git'
 
+alias scr='~/scripts/set_displays.sh'
+
 alias vpnwifi='networksetup -setdhcp Wi-Fi'
