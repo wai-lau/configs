@@ -7,6 +7,7 @@ alias ea="$EDITOR ~/.alias.zsh"   # alias for Edit Alias
 alias el="$EDITOR ~/.local.zsh"   # alias for Edit Local
 
 alias @x="ssh -t $DROPLET 'tmux new-session -As shared'"
+alias @z="mosh $DROPLET -- zsh"
 
 
 @() {
