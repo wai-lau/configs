@@ -87,6 +87,7 @@ alias colocon='vim ~/.vim/bundle/vim-colorschemes/colors'
 alias k=kubectl
 alias dc='docker-compose'
 
+
 # ── Functions ──
 
 # Recover vim swap files in cwd, then open the originals side by side.
