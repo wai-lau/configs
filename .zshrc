@@ -73,6 +73,8 @@ command -v pass >/dev/null && export GH_TOKEN=$(pass show github/token)
 # Inject ~/.claude/private.md as appended system prompt for interactive
 # claude sessions only. Skip for `claude -p` / `claude --print`.
 claude() {
+        return
+    fi
     local arg has_p=0
     for arg in "$@"; do
         if [[ "$arg" == "-p" || "$arg" == "--print" ]]; then
