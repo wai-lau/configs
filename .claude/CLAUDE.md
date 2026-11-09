@@ -148,10 +148,12 @@ doc with analysis and link it every time"; 11-07: "also, use the doc").
   `## Status that bears on the questions`. Stamp the top with
   "Updated YYYY-MM-DD HH:MM".
 - **Answered questions leave the doc** (owner rule, 2026-11-09): the moment Wai answers,
-  the question moves to `.archaeology/answered-questions.md` in the repo's
-  gitignored attic (see Archiving), newest first, as a table: when, the
-  question, Wai's answer, the reading taken. The decision itself also
-  goes to project memory and, where the repo keeps one, its docs.
+  the question moves to the tracked, committed `docs/answered-questions.md`
+  (owner rule; linked from the
+  repo's ARCHAEOLOGY.md where it has one), newest first, as a table: when,
+  the question, Wai's answer, the reading taken. Commit it by path with the
+  next ship. The decision itself also goes to project memory and, where the
+  repo keeps one, its docs.
 - **Question numbers and option letters die with the answer** (owner rule, 2026-11-09). Once answered, the log, memory,
   docs, code comments and reports name the decision in words ("Ifrit's
   paths may each get a per-tier hit table"), never "1a" or "your 3D". A
