@@ -124,6 +124,9 @@ Never write "nothing needs you", "you are not needed" or variants. When
 nothing awaits the user, say "No blockers." or "Nothing to report."
 (Wai, 2026-10-30.)
 
+Before/after comparisons label the sides **Old** and **New**, never "Now"
+and "New" (owner rule, 2026-11-09).
+
 ## Text for other people — run the humanizer (any repo)
 
 owner rule, 2026-11-08. Before shipping prose that someone
