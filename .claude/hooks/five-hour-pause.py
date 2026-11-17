@@ -8,10 +8,11 @@ ScheduleWakeup), stop background work (TaskStop) and tell peers
 (SendMessage). The deny reason tells the model what to do (owner rule, 2026-11-10).
 
 Applies to everything on the WSL desktop, headless `claude -p` runs too,
-and ignores `pace-snooze` (owner rule, 2026-11-11). Allow (never brick): the droplet (no /mnt/c); cache missing or
+and ignores `pace-snooze` (owner rule, 2026-11-11). Terminal chats on the droplet pause too; only its Exec web UI
+(user `cc-agent`) is exempt (owner rule, 2026-11-16). Allow (never brick): cache missing or
 stale (>10 min); reset time already past. Data: ~/.claude/cache/statusline_usage.json (statusline, every 60s).
 """
-import json, os, sys, time
+import json, os, pwd, sys, time
 from datetime import datetime
 
 CACHE = os.path.expanduser('~/.claude/cache/statusline_usage.json')
@@ -25,7 +26,7 @@ def main():
         tool = json.load(sys.stdin).get('tool_name', '')
     except Exception:
         return
-    if tool in PAUSE_TOOLS or not os.path.isdir('/mnt/c'):
+    if tool in PAUSE_TOOLS or pwd.getpwuid(os.getuid()).pw_name == 'cc-agent':
         return
     try:
         if time.time() - os.stat(CACHE).st_mtime > 600:
