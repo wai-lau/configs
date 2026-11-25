@@ -152,6 +152,11 @@ nothing awaits the user, say "No blockers." or "Nothing to report."
 Before/after comparisons label the sides **Old** and **New**, never "Now"
 and "New" (owner rule, 2026-11-09).
 
+Third-person pronouns must always say clearly who they mean (owner rule, 2026-11-24, after
+a report said "he" for the HolyArrs maintainer). Name the person (and their
+role) first, and repeat the name whenever another person came up in between.
+Unless someone's pronouns are stated, use they/them, never a guessed he/she.
+
 ## Text for other people — run the humanizer (any repo)
 
 owner rule, 2026-11-08. Before shipping prose that someone
@@ -161,19 +166,24 @@ release notes, public pages, READMEs, PR descriptions, emails), run the
 it. Not for messages to Wai (status reports keep their own style),
 code, or commit subjects.
 
-## Questions for Wai — the open-questions doc (any repo)
+## Open Items for Wai — the open-items doc (any repo, every project)
 
-owner rule, 2026-11-09 (it started in spire 2026-11-06: "keep a gitignored open questions
+owner rule, 2026-11-24. owner rule, 2026-11-09 (it started in spire 2026-11-06: "keep a gitignored open questions
 doc with analysis and link it every time"; 11-07: "also, use the doc").
 
-- **Every question for Wai goes in the doc first**, even a quick one: a
-  gitignored `OPEN-QUESTIONS.md` at the repo root (add it to `.gitignore`).
-  Chat then carries only "Needs you: question N" plus the page link, never
-  the option table.
-- **Sections:** `## Open` (each question a bold-numbered paragraph,
+- **Everything that needs Wai's input goes in the doc first**, even a quick
+  one: questions, approvals and yes/no offers, checks she should do on screen,
+  commands she must run herself (owner rule, 2026-11-24). The doc is a gitignored
+  `OPEN-QUESTIONS.md` at the repo root (add it to `.gitignore`), titled
+  "<Repo> Open Items" (owner rule, 2026-11-24).
+  Chat then carries only "Needs you: item N" plus the page link, never the
+  option table or the to-do list.
+- **Sections:** `## Open` (decisions: each a bold-numbered paragraph,
   `**1. ...?**`, with the cause, a labelled numbers table and options
-  A/B/C, recommended first), `## Offers` (things Wai can say "yes" to),
-  `## Status that bears on the questions`. Stamp the top with
+  A/B/C, recommended first), `## Your checks` (things to look at on screen,
+  files to review, commands only she can run, each with what to expect),
+  `## Offers` (things Wai can say "yes" to, with the steps if she must do
+  them), `## Status that bears on the questions`. Stamp the top with
   "Updated YYYY-MM-DD HH:MM".
 - **Answered questions leave the doc** (owner rule, 2026-11-09): the moment Wai answers,
   the question moves to the tracked, committed `docs/answered-questions.md`
@@ -186,8 +196,8 @@ doc with analysis and link it every time"; 11-07: "also, use the doc").
   docs, code comments and reports name the decision in words ("Ifrit's
   paths may each get a per-tier hit table"), never "1a" or "your 3D". A
   verbatim quote is kept only for words beyond the code.
-- **Publish it as an Artifact page, one per repo, same URL every time:**
-  `python3 ~/.claude/questions-page.py OPEN-QUESTIONS.md <scratch>/questions.html [version] ["<Repo> Open Questions"]`,
+- **Publish it as an Artifact page titled "<Repo> Open Items", one per repo, same URL every time:**
+  `python3 ~/.claude/questions-page.py OPEN-QUESTIONS.md <scratch>/questions.html [version] ["<Repo> Open Items"]`,
   then publish that file with the Artifact tool and keep its URL in the
   repo's project memory. Every report ends with the open count and the link.
 - Plain words, no internal names without saying what they are, and no
