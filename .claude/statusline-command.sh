@@ -46,9 +46,10 @@ if resets:
 else:
     countdown='-'
 
-# 7d pace cap, same formula as hooks/pace-cap.py: ceil(days into the 7d
-# window) * 95/7 (the last 5% is a snooze-only reserve). Window start =
-# resets_at - 7d (stdin epoch, else the usage cache's ISO string).
+# 7d pace cap, same formula as hooks/pace-cap.py: 95/7 + 95 * (time into the 7d
+# window) / 7d, at most 95 (the last 5% is a snooze-only reserve); in the last 3 h
+# the endgame line rises from 95 to 99. Window start = resets_at - 7d (stdin
+# epoch, else the usage cache's ISO string).
 cap='-'
 try:
     sr=sd.get('resets_at')
@@ -56,8 +57,9 @@ try:
         from datetime import datetime
         uj=json.load(open(os.path.expanduser('~/.claude/cache/statusline_usage.json')))
         sr=datetime.fromisoformat(uj['usage']['seven_day']['resets_at']).timestamp()
-    day=max(1,math.ceil(max(0.0,time.time()-(sr-7*86400))/86400))
-    capf=day*95.0/7
+    left=sr-time.time()
+    capf=min(95.0, 95.0/7 + 95.0*max(0.0,7*86400-left)/(7*86400))
+    if 0 < left <= 3*3600: capf=95.0+4.0*(1-left/(3*3600))
     cap='%.0f' % capf
 except: pass
 
