@@ -9,7 +9,7 @@ RESERVE: from 95% of the week on, the cap blocks on any day (day 7 too);
 only a snooze spends the last 5% (Wai, 2026-11-09).
 ENDGAME: in the last 3 h before the weekly reset the line rises from 95% to
 99% at the reset, and prompts under it pass (owner rule, 2026-11-17: aim for
-99% at the reset). mates/usage.py runs Claude followers on the same line.
+99% at the reset). mates/usage.py runs Claude followers on the even line (no head start).
 
 Exempt: the droplet's Exec web UI, which runs as `cc-agent` (owner rule,
 2026-11-16: the cap is for chats only -- a terminal chat on the droplet IS
