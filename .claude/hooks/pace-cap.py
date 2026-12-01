@@ -5,7 +5,9 @@ Allowed 7d% (the line): 95/7 + 95 * (time elapsed in the current 7d window) / 7 
 starts one day's share up and reaches 95% at day 6, never below the old whole-day steps; then
 it rises evenly from 95% to 100% at the weekly reset (owner rules, 2026-12-01: linear, one step
 up, and the last 5% spent linearly over day 7 instead of held as a snooze-only reserve). An
-unused share carries forward. Over the line -> block the prompt. mates/usage.py runs Claude
+unused share carries forward. Over the line -> block the prompt, except in the last 3 h
+before the reset: then nothing is blocked, so what is left gets spent on real work (owner rule,
+2026-12-01). mates/usage.py runs Claude
 followers on the even line (no head start).
 
 Exempt: the droplet's Exec web UI, which runs as `cc-agent` (owner rule,
@@ -26,6 +28,7 @@ WEEK = 7 * 86400
 RESERVE = 95.0  # the line reaches this at day 6, then rises to 100% at the reset
 SHARE = RESERVE / 7  # one day's share: split 95%, not 100%, over 7 days (owner rule, 2026-11-10)
 DAY6 = WEEK * (RESERVE - SHARE) / RESERVE  # when the line reaches RESERVE
+FREE_S = 3 * 3600  # the last 3 h before the reset: no cap
 
 
 def line(elapsed):
@@ -86,6 +89,8 @@ def main():
         return
     now = time.time()
     elapsed = max(0.0, now - (reset - WEEK))
+    if 0 < reset - now <= FREE_S:
+        return
     day = max(1, math.ceil(elapsed / 86400))
     allowed = line(elapsed)
     if used < allowed:
