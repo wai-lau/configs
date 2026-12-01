@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """UserPromptSubmit: cap weekly Max usage to 1/7 per day of the window.
 
-Allowed 7d% = ceil(days elapsed in the current 7d window) * 95/7, so an
-unused day's share carries forward. Over pace -> block the prompt.
+Allowed 7d% = 95/7 + 95 * (time elapsed in the current 7d window) / 7 days, at most
+95: a line that starts one day's share up and rises evenly, so it never sits below the old
+whole-day steps (owner rule, 2026-12-01). An unused share carries
+forward. Over the line -> block the prompt.
 RESERVE: from 95% of the week on, the cap blocks on any day (day 7 too);
 only a snooze spends the last 5% (Wai, 2026-11-09).
 ENDGAME: in the last 3 h before the weekly reset the line rises from 95% to
-99% at the reset, and prompts under it pass (Wai, 2026-11-17: "when there are
-3 hours before weekly usage refreshes, try to set a pace to reach 99% usage
-when the usage refreshes"). mates/usage.py runs Claude followers on the same line.
+99% at the reset, and prompts under it pass (owner rule, 2026-11-17: aim for
+99% at the reset). mates/usage.py runs Claude followers on the same line.
 
-Exempt: the droplet's Exec web UI, which runs as `cc-agent` (Wai,
-2026-11-16: "pace hooks are only for chats like this" -- a terminal chat
-on the droplet IS capped; only the web UI's convos are not). Headless
+Exempt: the droplet's Exec web UI, which runs as `cc-agent` (owner rule,
+2026-11-16: the cap is for chats only -- a terminal chat on the droplet IS
+capped; only the web UI's convos are not). Headless
 (`claude -p`) runs are exempt too. `pace-snooze [min]` (~/bin) snoozes the cap by writing an
 expiry epoch to ~/.claude/cache/pace-snooze.
 
@@ -80,7 +81,8 @@ def main():
     now = time.time()
     elapsed = max(0.0, now - (reset - WEEK))
     day = max(1, math.ceil(elapsed / 86400))
-    allowed = day * RESERVE / 7  # Wai 2026-11-10: split 95%, not 100%, over 7 days
+    share = RESERVE / 7  # Wai 2026-11-10: split 95%, not 100%, over 7 days
+    allowed = share + RESERVE * elapsed / WEEK
     if used < min(allowed, RESERVE):
         return
     left = reset - now
@@ -101,11 +103,11 @@ def main():
                '`! pace-snooze N` here). Week resets in %dh%02dm.'
                % (used, RESERVE, 100 - RESERVE, left // 3600, left % 3600 // 60))
     else:
-        unlock = reset - WEEK + day * 86400 - now
-        msg = ('Pace cap: 7d usage %.0f%% >= %.0f%% allowed (day %d/7). '
-               'Next day unlocks in %dh%02dm. '
+        unlock = max(60, (used - share) / RESERVE * WEEK - elapsed)  # when the line reaches usage
+        msg = ('Pace cap: 7d usage %.0f%% >= %.1f%% allowed (day %d/7; the line rises %.1f%% an hour). '
+               'Prompts pass again in %dh%02dm. '
                'Snooze 15 min: `pace-snooze` (any terminal, or `! pace-snooze` here).'
-               % (used, allowed, day, unlock // 3600, unlock % 3600 // 60))
+               % (used, allowed, day, RESERVE / 168, unlock // 3600, unlock % 3600 // 60))
     print(json.dumps({'decision': 'block', 'reason': msg}))
 
 
