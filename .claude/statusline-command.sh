@@ -47,7 +47,7 @@ else:
     countdown='-'
 
 # 7d pace cap, same line as hooks/pace-cap.py: 95/7 + 95 * (time into the 7d
-# window) / 7d up to 95 at day 6, then evenly to 100 at the reset; no cap in the last 3 h. Window start =
+# window) / 7d up to 95 at day 6, then evenly to 99.5 at the reset; in the last 3 h only the 99.5 top. Window start =
 # resets_at - 7d (stdin epoch, else the usage cache's ISO string).
 cap='-'
 try:
@@ -58,8 +58,8 @@ try:
         sr=datetime.fromisoformat(uj['usage']['seven_day']['resets_at']).timestamp()
     left=sr-time.time()
     el=max(0.0,7*86400-left); d6=7*86400*(95.0-95.0/7)/95.0
-    capf=95.0/7+95.0*el/(7*86400) if el<=d6 else min(100.0,95.0+5.0*(el-d6)/(7*86400-d6))
-    if 0 < left <= 3*3600: capf=100.0  # the last 3 h: no cap
+    capf=95.0/7+95.0*el/(7*86400) if el<=d6 else min(99.5,95.0+4.5*(el-d6)/(7*86400-d6))
+    if 0 < left <= 3*3600: capf=99.5  # the last 3 h: only the 99.5% top
     cap='%.0f' % capf
 except: pass
 
