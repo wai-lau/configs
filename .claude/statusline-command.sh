@@ -331,4 +331,23 @@ if [ -n "$p" ] && [ "$p" -gt 1 ] && [ -n "$bgc" ] && [ -n "$shim" ]; then
 fi
 [ -n "$title" ] && { pill "2;${bgc}" "${title//%/%%}"; title_line="${pid_seg}${REPLY}${effort_seg}\n"; }
 
+# Hand row 2's figures to the exec-fn Exec panel's status bar (droplet only):
+# /exec-fn/api/data/term_status.json, read by routes_cc._term_status. Detached
+# and atomic, so a render never waits on it and the app never reads half a file.
+if [ -w /exec-fn/api/data ]; then
+  ( echo "$input" | python3 -c '
+import sys,json,os,time
+d=json.load(sys.stdin); rl=d.get("rate_limits") or {}
+def w(k):
+    x=rl.get(k) or {}
+    return {"pct":x.get("used_percentage"),"resetsAt":x.get("resets_at")} if x.get("used_percentage") is not None else None
+snz=sys.argv[2]
+out={"at":int(time.time()),"alts":int(sys.argv[1]),"snooze_until":int(snz) if snz.isdigit() else 0,
+     "five_hour":w("five_hour"),"seven_day":w("seven_day"),
+     "credits":None if sys.argv[3] in ("","-") else sys.argv[3].lstrip("!")}
+p="/exec-fn/api/data/term_status.json"; t="%s.%d"%(p,os.getpid())
+open(t,"w").write(json.dumps(out)); os.replace(t,p)
+' "$others" "$snz_until" "$credits" >/dev/null 2>&1 & ) 2>/dev/null
+fi
+
 printf "${title_line}\033[38;2;245;237;216m%s\033[0m${user_seg}${suffix}" "$two_parts"

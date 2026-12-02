@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# dotfiles-pull: bring the dotfiles checkout in $HOME up to origin/master, fast-forward only.
+# Run from cron on the droplet before its morning jobs (04:50; the exec-fn crons start at 05:00),
+# so hooks and the statusline match the WSL host. Local edits are stashed and put back
+# (--autostash). A pull that cannot fast-forward or re-apply them stops, logs, and alerts via
+# `notify` when that command exists; nothing is forced.
+set -uo pipefail
+log="$HOME/.local/state/dotfiles-pull.log"
+mkdir -p "${log%/*}"
+if out=$(git -C "$HOME" pull --ff-only --autostash -q 2>&1); then
+  echo "$(date '+%F %T') ok $(git -C "$HOME" log --oneline -1)" >>"$log"
+else
+  echo "$(date '+%F %T') FAILED: $out" >>"$log"
+  command -v notify >/dev/null 2>&1 && notify "dotfiles-pull failed on $(hostname): ${out:0:300}"
+  exit 1
+fi
