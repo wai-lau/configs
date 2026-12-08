@@ -2,7 +2,8 @@
 """UserPromptSubmit: a new message adds a task; it never cancels an open one.
 
 Tasks got dropped when Wai interrupted mid-task to raise a different issue
-(owner rule, 2026-11-18). Every prompt gets a short reminder in context, so the
+(owner rule, 2026-11-18: a task drops only when Wai
+says so or contradicts it). Every prompt gets a short reminder in context, so the
 rule is in view at the moment of the interrupt, deep into a long session too.
 The full rule lives in ~/.claude/CLAUDE.md ("Working with Wai").
 """

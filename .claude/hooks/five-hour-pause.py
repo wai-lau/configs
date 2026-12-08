@@ -2,16 +2,20 @@
 """PreToolUse: pause work when the 5-hour Claude usage window hits its line.
 
 The line climbs as the window's reset nears: 95% with more than 4 h left,
-96% with <=4 h, 97% <=3 h, 98% <=2 h, 99% <=1 h (owner rule, 2026-11-18). At or over the line every
+96% with <=4 h, 97% <=3 h, 98% <=2 h, 99% <=1 h (owner rule,
+2026-11-18). At or over the line every
 tool call is denied except the ones a
 session needs to pause cleanly: write resume notes (Read/Write/Edit), load
 and schedule a one-shot resume (ToolSearch, CronCreate/List/Delete,
 ScheduleWakeup), stop background work (TaskStop) and tell peers
-(SendMessage). The deny reason tells the model what to do (owner rule, 2026-11-10).
+(SendMessage). The deny reason tells the model what to do (owner rule,
+2026-11-10: global, from 95% of the 5-hour window).
 
 Applies to everything on the WSL desktop, headless `claude -p` runs too,
-and ignores `pace-snooze` (owner rule, 2026-11-11; still holds under the sliding line). Terminal chats on the droplet pause too; only its Exec web UI
-(user `cc-agent`) is exempt (owner rule, 2026-11-16). Allow (never brick): cache missing or
+and ignores `pace-snooze` (owner rule, 2026-11-11: the
+pause always applies on the desktop; still holds under the sliding line). Terminal chats on the droplet pause too; only its Exec web UI
+(user `cc-agent`) is exempt (owner rule, 2026-11-16: pace hooks
+are for interactive chats). Allow (never brick): cache missing or
 stale (>10 min); reset time already past. Data: ~/.claude/cache/statusline_usage.json (statusline, every 60s).
 """
 import json, math, os, pwd, re, shlex, sys, time
@@ -27,7 +31,8 @@ def line(left):
     return float(min(99, max(95, 100 - math.ceil(left / 3600))))
 
 
-# Qwen is never paused (owner rule, 2026-11-20): a Bash call made only of `mates` commands passes, so a lead keeps sending to, waiting
+# Qwen is never paused (owner rule, 2026-11-20: local followers run regardless of
+# pacing): a Bash call made only of `mates` commands passes, so a lead keeps sending to, waiting
 # on and merging its local Qwen panes. The documented wait loop counts as one.
 WAIT_LOOP = re.compile(r'^\s*until (MATES_LEAD=1 )?mates wait \d+( --timeout \d+)?; rc=\$\?; \[ \$rc -ne 1 \]; do :; done\s*$')
 SEPARATORS = {';', '&&', '||', '|', '&', '\n', '(', ')', ';;', '|&'}

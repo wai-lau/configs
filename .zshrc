@@ -101,7 +101,8 @@ claude() {
     # Sits above the loop: /purge relaunches skip it.
     timeout 20 claude update || true
     # A bare `claude` in a git repo under ~/src starts mates there: a lead with
-    # Qwen panes, crash resume, terminal reset (owner rule, 2026-11-18). Arguments, anywhere else, or a Qwen worktree: plain
+    # Qwen panes, crash resume, terminal reset (owner rule,
+    # 2026-11-18). Arguments, anywhere else, or a Qwen worktree: plain
     # claude below. `command claude` is always plain.
     local top
     if (( $# == 0 )) && [[ -z "${MATES_LEAD:-}" ]] && [[ -x "$HOME/bin/mates" ]] \
