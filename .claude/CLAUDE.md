@@ -138,6 +138,10 @@ one terminal line (a wrapped URL breaks ctrl+click). Re-copy after edits.
   live list of available agents (plugin agents are `<plugin>:<agent>`). A
   style-only plugin such as caveman provides none. If nothing fits, work
   inline or use `general-purpose` / `Explore`.
+- **Subagent model and effort** (owner rule, 2026-12-08): default to
+  Opus at high effort. Avoid Fable, and go above high only when clearly
+  necessary. A resumed agent keeps its old model: to switch, start a fresh
+  one from the old one's notes.
 - **Spare usage means more subagents.** When the week's headroom under the
   pace cap is more than one day's share (`pace-headroom` prints
   `'on': True`), fan independent work out to subagents in parallel
