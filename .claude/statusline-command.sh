@@ -151,7 +151,8 @@ if len(title)>50: title=title[:49]+'…'
 bg='';shim=''
 if title:
     hue=int(hashlib.md5(title.encode('utf-8')).hexdigest(),16)%360
-    # Hue steps (owner rule, 2026-11-19). cache/hues/<claude pid> holds 'hue<TAB>title';
+    # Hue steps (owner rule, 2026-11-19): after the first title, each new title color
+    # steps 360/17deg clockwise, then 360/13deg, then 360/11deg. cache/hues/<claude pid> holds 'hue<TAB>title';
     # cache/hues/anchor holds the first title's hue. A session keeps its stored hue
     # while its title holds. A new title on a lone session gets a random hue and
     # becomes the anchor; with other live sessions it takes anchor+k*360/11 for the
@@ -262,8 +263,8 @@ if [[ "$snz_until" =~ ^[0-9]+$ ]]; then
     pill "5;117" "$snz_left"; snz_seg=$REPLY
   fi
 fi
-# No snooze: a plain space (terminal background) keeps 7d apart from 5h (Wai, 2026-11-18:
-# "when pace snooze is off, put a plain bg colored space").
+# No snooze: a plain space (terminal background) keeps 7d apart from 5h (owner rule,
+# 2026-11-18).
 [ -z "$snz_seg" ] && [ -n "$sd_seg" ] && snz_seg=" "
 [ -n "${sd_seg}${snz_seg}" ] && suffix="${suffix}${sd_seg}${snz_seg}"
 
