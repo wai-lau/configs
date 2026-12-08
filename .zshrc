@@ -11,7 +11,7 @@ precmd() {
     star="%F{red}${ec} ✦%f"
   fi
   local user_part
-  if [[ "$USER" == wai || "$USER" == droplet-user || "$USER" == root ]]; then
+  if (( UID == 1000 || UID == 0 )); then  # owner account on either host
     user_part="%K{255}%F{0} %n %f%k "
   else
     user_part="%F{208}%n%f "

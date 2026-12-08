@@ -286,10 +286,11 @@ claude_total=$(pgrep -xc claude 2>/dev/null || echo 0)
 others=$((claude_total - 1))
 [ "$others" -gt 0 ] && suffix="${suffix}\033[38;5;208malts:\033[1m${others}\033[0m"
 
-# Current user, right after the cwd. wai/droplet-user/root = privileged owner →
+# Current user, right after the cwd. uid 1000 (owner, both hosts) or root →
 # black-on-white warning pill. walled claude (or any other) = orange text.
 me=$(whoami)
-if [ "$me" = wai ] || [ "$me" = droplet-user ] || [ "$me" = root ]; then
+uid=$(id -u)
+if [ "$uid" = 1000 ] || [ "$uid" = 0 ]; then
   pill "5;255" "$me"; user_seg=$REPLY
 else
   user_seg="\033[38;5;208m${me}\033[0m"

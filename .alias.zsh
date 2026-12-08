@@ -13,8 +13,8 @@ alias el="$EDITOR ~/.local.zsh"   # edit machine-local
 alias pbc="pbcopy"                # cat file | pbc
 
 # ── Remote (droplet) ──
-alias @x="ssh -t $DROPLET 'tmux new-session -As shared'"
-alias @z="mosh $DROPLET -- zsh"
+alias @x='ssh -t "$DROPLET" "tmux new-session -As shared"'  # DROPLET: user@host, set in ~/.secrets
+alias @z='mosh "$DROPLET" -- zsh'
 
 # ── Navigation ──
 alias ..='cd ..'
