@@ -5,6 +5,8 @@ global agent rules it carries.
 
 | When | Decision | Why |
 |---|---|---|
+| 2026-12-08 | Unasked work is limited to low-risk changes the tests cover, in every repo. | Spare time should not produce changes the owner must review. |
+| 2026-12-08 | mates public history is rewritten to remove owner quotes; test fixtures are allowed by path. | The repo is public. |
 | 2026-12-08 | Global rules split: core file, path-scoped code and doc rules, two skills. | Only on-demand parts save context; imports do not. |
 | 2026-12-08 | After a history rewrite, retire or rebase old branches and worktrees. | An old branch would push the removed details back. |
 | 2026-12-08 | Lines stay within 100 chars (table rows 160), checked on staged lines. | Long lines hide bloat and read badly in diffs. |

@@ -110,6 +110,10 @@ to Wai, code, or commit subjects.
   before starting or delegating it.
 - **Keep paid-for compute busy.** Queue the next job before writing up the
   last.
+- **Self-chosen work stays low-risk** (owner rule, 2026-12-08). Work nobody
+  asked for (spare usage, an idle wait) is limited to what tests hold and
+  Wai would not notice: refactors, stale docs, file splits, missing tests.
+  Nothing that changes what she sees, needs her decision or leaves the repo.
 
 ## Handing Wai a file to review (WSL)
 
@@ -182,6 +186,8 @@ one terminal line (a wrapped URL breaks ctrl+click). Re-copy after edits.
   passes; never queue a second long run before shipping. One bad reading is
   not a regression: reproduce it before changing code. The repo's own test
   suite is separate and runs as its gates say.
+- **Write down measured dead ends** in the repo (what was tried, the
+  numbers, why it lost) and read them before proposing a speed-up.
 - **ETAs from measurement**, never memory: file times, a timed run.
 
 ## emet data wall
@@ -200,4 +206,5 @@ commits, anything public), and never reach them by an indirect route.
   pytest`, fake backend), commit and push are yours. Never pass
   `--dangerously-skip-permissions`. Details: emet's `CLAUDE.md` and
   `ARCHITECTURE.md`.
-- **As `wai`:** `data/` is readable; the no-print rule still holds.
+- **As `wai`:** `data/` is readable; the no-print rule still holds. Run emet's
+  tests in a scratch clone or with `EMET_HOME` set to a temp folder.

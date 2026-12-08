@@ -72,3 +72,8 @@ treat as public). In a public repo:
 - **After a history rewrite**, retire or rebase every branch, worktree and
   clone that still holds the old commits (both hosts) before anyone pushes
   from them; a push of an old branch puts the removed details back.
+  Keep filter-repo's commit map: move each other checkout to the mapped
+  commit, fix old ids cited in local docs, then expire reflogs and gc on
+  every host once the backup bundle verifies. GitHub still serves old
+  commits by id until its Support purges them: put that request in the
+  open-items doc. Forks keep their own copy: check them too.

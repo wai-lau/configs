@@ -45,10 +45,15 @@ Loaded when a source file is read or edited. Global core: `~/.claude/CLAUDE.md`.
 - **Trap: `git apply` under `~`.** Home is itself a git repo, so `git apply`
   in a non-repo folder under it skips every path and exits 0. Use
   `GIT_CEILING_DIRECTORIES` or `patch -p1`, then check the result.
+- **Trap: zsh in the Bash tool.** `${PIPESTATUS[0]}` is empty (zsh uses
+  `$pipestatus`, from 1): write output to a file and read `$?`. `pgrep -f`
+  and `pkill -f` match the tool's own command line.
 - **A rule missed twice becomes a check.** Propose the cheapest one (test,
   hook, refusing script). A test goes in unasked; a hook, settings change or
   rule cut waits in Offers. Guard hooks fail open. Then cut the prose to a
   line naming the check.
+- **Prove a new hook** by staging a bad change and running the hook script
+  itself, never with a real commit (a pass leaves a commit behind).
 - **One source of truth.** Generate the second copy of a list or value from
   the first, or test that they agree. Checks collect cases from the code (a
   glob, the registered routes), never a hand-kept list; docs don't repeat
@@ -85,6 +90,12 @@ Loaded when a source file is read or edited. Global core: `~/.claude/CLAUDE.md`.
   project: the PulseAudio daemon (kills WSLg audio) and Linux GPU drivers or
   `cuda` meta-packages (the GPU comes through the Windows driver).
 - **Restart only what changed,** and check who is using a service first.
+- **A unit owns its service:** start, stop and restart it through its
+  systemd unit, never a hand-started second copy (it takes the port and the
+  unit then fails).
+- **A checkout that units run from is production:** a saved script is live
+  at its next run. Replace it in one step (temp file, then rename); bash
+  reads a running script as it goes, so an in-place edit changes it mid-run.
 - **Split files before about 500 lines** (own repos, source and docs; owner
   rule, 2026-12-08) on a real seam; not generated, data or lock files.
 - **Short lines:** code and prose within 100 characters, markdown table rows
