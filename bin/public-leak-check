@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""public-leak-check: block private details before they reach a public repo.
+
+Finds, in commits about to be pushed (added lines and commit messages):
+  - verbatim owner quotes: `Wai, 2026-11-18: "..."` / `Wai: "..."`
+  - logins and email addresses (user at host), minus an allowlist
+  - named people from a PRIVATE list, ~/.config/leak-check/names.txt
+    (one name per line; kept out of every repo, backed up privately)
+
+Runs only when the remote is public (checked with `gh`, cached a day;
+unknown counts as public). Owner rule, 2026-12-08.
+
+Usage:
+  pre-push hook:   public-leak-check pre-push <remote-name> <remote-url>
+                   (reads git's pre-push lines on stdin)
+  whole history:   public-leak-check --history   (verify a rewrite)
+  a range:         public-leak-check --range A..B
+
+Allow an intended-public hit with a regex line in the repo's `.leak-allow`
+file (tracked, so the exception is visible). Exit 0 clean, 1 hits.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+ZERO = '0' * 40
+VENDORED = re.compile(r'(^|/)(\.vim|node_modules|vendor|third_party|site-packages)/')
+QUOTE = re.compile(
+    r'''\bWai(?::\s*|,?\s*\d{4}-\d\d-\d\d[^"'\n]{0,90}?:\s*)["'][^"'\n]{6,}''')
+EMAIL = re.compile(r'\b[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b')
+ALLOW = [
+    r'noreply@anthropic\.com', r'@users\.noreply\.github\.com', r'^git@',
+    r'@example\.(com|org|net)$', r'^noreply@', r'^[^@]+@(localhost|example)\b',
+]
+NAMES_FILE = os.path.expanduser('~/.config/leak-check/names.txt')
+CACHE = os.path.expanduser('~/.cache/leak-check/visibility.json')
+
+
+def git(*a, check=False):
+    r = subprocess.run(['git', *a], capture_output=True, text=True, errors='replace')
+    if check and r.returncode:
+        sys.exit(f'public-leak-check: git {" ".join(a)} failed: {r.stderr.strip()}')
+    return r.stdout
+
+
+def own_email():
+    return git('config', 'user.email').strip()
+
+
+def load_allow():
+    pats = list(ALLOW)
+    me = own_email()
+    if me:
+        pats.append('^' + re.escape(me) + '$')
+    root = git('rev-parse', '--show-toplevel').strip()
+    p = os.path.join(root, '.leak-allow')
+    if os.path.exists(p):
+        pats += [ln.strip() for ln in open(p) if ln.strip() and not ln.startswith('#')]
+    return [re.compile(x) for x in pats]
+
+
+def load_names():
+    if not os.path.exists(NAMES_FILE):
+        print(f'public-leak-check: no {NAMES_FILE}; named-people check skipped',
+              file=sys.stderr)
+        return None
+    names = [n.strip() for n in open(NAMES_FILE) if n.strip() and not n.startswith('#')]
+    if not names:
+        return None
+    return re.compile(r'\b(' + '|'.join(re.escape(n) for n in names) + r')\b', re.I)
+
+
+def is_public(url):
+    m = re.search(r'github\.com[:/]([^/]+/[^/]+?)(?:\.git)?/?$', url or '')
+    if not m:
+        return True
+    slug = m.group(1)
+    try:
+        cache = json.load(open(CACHE))
+    except (OSError, ValueError):
+        cache = {}
+    hit = cache.get(slug)
+    if hit and time.time() - hit[1] < 86400:
+        return hit[0] != 'PRIVATE'
+    r = subprocess.run(['gh', 'repo', 'view', slug, '--json', 'visibility', '-q', '.visibility'],
+                       capture_output=True, text=True)
+    vis = r.stdout.strip() or 'UNKNOWN'
+    if vis != 'UNKNOWN':
+        cache[slug] = [vis, time.time()]
+        os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+        json.dump(cache, open(CACHE, 'w'))
+    return vis != 'PRIVATE'
+
+
+def scan(revs, allow, names):
+    hits = []
+    for sha in git('rev-list', *revs).split():
+        msg = git('log', '-1', '--format=%B', sha)
+        for ln in msg.splitlines():
+            if ln.startswith(('Co-Authored-By:', 'Claude-Session:', 'Signed-off-by:')):
+                continue
+            hits += [(sha, 'message', k, v) for k, v in find(ln, allow, names)]
+        diff = git('show', '--format=', '--no-color', '-U0', '--no-ext-diff', sha)
+        path = None
+        for ln in diff.splitlines():
+            if ln.startswith('+++ '):
+                path = ln[6:] if ln.startswith('+++ b/') else None
+            elif ln.startswith('+') and path and not VENDORED.search(path):
+                hits += [(sha, path, k, v) for k, v in find(ln[1:], allow, names)]
+    return hits
+
+
+def find(text, allow, names):
+    if QUOTE.search(text):
+        yield 'owner quote', QUOTE.search(text).group(0)[:60]
+    for m in EMAIL.finditer(text):
+        addr = m.group(0)
+        if not any(a.search(addr) for a in allow):
+            yield 'login/email', addr
+    if names:
+        for m in names.finditer(text):
+            yield 'named person', m.group(0)
+
+
+def report(hits):
+    seen = set()
+    for sha, where, kind, what in hits:
+        key = (where, kind, what)
+        if key in seen:
+            continue
+        seen.add(key)
+        print(f'{sha[:9]} {where}: {kind}: {what}')
+    if hits:
+        print('public-leak-check: private details in a push to a PUBLIC repo. Remove them '
+              '(rewrite unpushed commits), or add an intended-public regex to .leak-allow.',
+              file=sys.stderr)
+    return 1 if hits else 0
+
+
+def main(argv):
+    allow, names = load_allow(), load_names()
+    if argv[:1] == ['--history']:
+        return report(scan(['--all'], allow, names))
+    if argv[:1] == ['--range']:
+        return report(scan([argv[1]], allow, names))
+    if argv[:1] == ['pre-push']:
+        remote, url = argv[1], argv[2] if len(argv) > 2 else ''
+        if not is_public(url):
+            return 0
+        hits = []
+        for line in sys.stdin:
+            parts = line.split()
+            if len(parts) != 4 or parts[1] == ZERO:
+                continue
+            local_sha, remote_sha = parts[1], parts[3]
+            if remote_sha != ZERO and git('cat-file', '-t', remote_sha).strip() == 'commit':
+                revs = [f'{remote_sha}..{local_sha}']
+            else:
+                revs = [local_sha, '--not', f'--remotes={remote}']
+            hits += scan(revs, allow, names)
+        return report(hits)
+    print(__doc__)
+    return 2
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

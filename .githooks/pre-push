@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Dotfiles pre-push: no owner quotes, logins or named people reach a public repo.
+# Install once per clone: git config core.hooksPath .githooks
+if command -v public-leak-check >/dev/null 2>&1; then
+  public-leak-check pre-push "$1" "$2" || exit 1
+else
+  echo "pre-push: public-leak-check not on PATH; push NOT checked for private details" >&2
+fi
