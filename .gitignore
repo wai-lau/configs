@@ -80,3 +80,4 @@ bin/spire-trio
 !.claude/skills/open-items/*
 !.claude/skills/public-repos
 !.claude/skills/public-repos/*
+!.leak-allow

@@ -2,7 +2,7 @@
 """public-leak-check: block private details before they reach a public repo.
 
 Finds, in commits about to be pushed (added lines and commit messages):
-  - verbatim owner quotes: `Wai, 2026-11-18: "..."` / `Wai: "..."`
+  - verbatim owner quotes: Wai or owner, a date, a colon, then a quote
   - logins and email addresses (user at host), minus an allowlist
   - named people from a PRIVATE list, ~/.config/leak-check/names.txt
     (one name per line; kept out of every repo, backed up privately)
@@ -17,7 +17,10 @@ Usage:
   a range:         public-leak-check --range A..B
 
 Allow an intended-public hit with a regex line in the repo's `.leak-allow`
-file (tracked, so the exception is visible). Exit 0 clean, 1 hits.
+file (tracked, so the exception is visible, with a `#` reason line above it).
+Each regex is tried on the bare value and on `<path>: <kind>: <value>`, so
+`^data/cards/.*: named person: ` allows names in public card data only.
+Exit 0 clean, 1 hits.
 """
 import json
 import os
@@ -29,7 +32,7 @@ import time
 ZERO = '0' * 40
 VENDORED = re.compile(r'(^|/)(\.vim|node_modules|vendor|third_party|site-packages)/')
 QUOTE = re.compile(
-    r'''\bWai(?::\s*|,?\s*\d{4}-\d\d-\d\d[^"'\n]{0,90}?:\s*)["'][^"'\n]{6,}''')
+    r'''\b(?:Wai|owner)(?::\s*|,?\s*\d{4}-\d\d-\d\d[^"'\n]{0,90}?:\s*)["'][^\n]{6,}''')
 EMAIL = re.compile(r'\b[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b')
 ALLOW = [
     r'noreply@anthropic\.com', r'@users\.noreply\.github\.com', r'^git@',
@@ -51,15 +54,18 @@ def own_email():
 
 
 def load_allow():
+    """(email allowlist, repo allowlist). Repo regexes match the bare value
+    or the full `<path>: <kind>: <value>` string, for every kind."""
     pats = list(ALLOW)
     me = own_email()
     if me:
         pats.append('^' + re.escape(me) + '$')
     root = git('rev-parse', '--show-toplevel').strip()
     p = os.path.join(root, '.leak-allow')
+    repo = []
     if os.path.exists(p):
-        pats += [ln.strip() for ln in open(p) if ln.strip() and not ln.startswith('#')]
-    return [re.compile(x) for x in pats]
+        repo = [ln.strip() for ln in open(p) if ln.strip() and not ln.startswith('#')]
+    return [re.compile(x) for x in pats], [re.compile(x) for x in repo]
 
 
 def load_names():
@@ -102,27 +108,34 @@ def scan(revs, allow, names):
         for ln in msg.splitlines():
             if ln.startswith(('Co-Authored-By:', 'Claude-Session:', 'Signed-off-by:')):
                 continue
-            hits += [(sha, 'message', k, v) for k, v in find(ln, allow, names)]
+            hits += [(sha, 'message', k, v) for k, v in find(ln, allow, names, 'message')]
         diff = git('show', '--format=', '--no-color', '-U0', '--no-ext-diff', sha)
         path = None
         for ln in diff.splitlines():
             if ln.startswith('+++ '):
                 path = ln[6:] if ln.startswith('+++ b/') else None
             elif ln.startswith('+') and path and not VENDORED.search(path):
-                hits += [(sha, path, k, v) for k, v in find(ln[1:], allow, names)]
+                hits += [(sha, path, k, v) for k, v in find(ln[1:], allow, names, path)]
     return hits
 
 
-def find(text, allow, names):
-    if QUOTE.search(text):
-        yield 'owner quote', QUOTE.search(text).group(0)[:60]
+def find(text, allow, names, where):
+    emails, repo = allow
+
+    def allowed(kind, value):
+        full = f'{where}: {kind}: {value}'
+        return any(r.search(value) or r.search(full) for r in repo)
+
+    found = []
+    q = QUOTE.search(text)
+    if q:
+        found.append(('owner quote', q.group(0)[:60]))
     for m in EMAIL.finditer(text):
-        addr = m.group(0)
-        if not any(a.search(addr) for a in allow):
-            yield 'login/email', addr
+        if not any(a.search(m.group(0)) for a in emails):
+            found.append(('login/email', m.group(0)))
     if names:
-        for m in names.finditer(text):
-            yield 'named person', m.group(0)
+        found += [('named person', m.group(0)) for m in names.finditer(text)]
+    return [(k, v) for k, v in found if not allowed(k, v)]
 
 
 def report(hits):
