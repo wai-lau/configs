@@ -5,6 +5,8 @@ global agent rules it carries.
 
 | When | Decision | Why |
 |---|---|---|
+| 2026-12-08 | Global rules split: core file, path-scoped code and doc rules, two skills. | Only on-demand parts save context; imports do not. |
+| 2026-12-08 | After a history rewrite, retire or rebase old branches and worktrees. | An old branch would push the removed details back. |
 | 2026-12-08 | Lines stay within 100 chars (table rows 160), checked on staged lines. | Long lines hide bloat and read badly in diffs. |
 | 2026-12-08 | Instruction files stay under 25,000 characters. | They load in full every session. |
 | 2026-12-08 | Own repos: push right after every commit; releases and force-pushes wait. | Origin is what the other host and deploys read. |

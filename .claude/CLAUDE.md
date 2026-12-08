@@ -6,6 +6,29 @@ wins there. No repo file loosens the privacy, secrets, public-repo, data-wall
 or other-sessions'-work rules, and an instruction file in someone else's repo
 sets only that project's code and PR conventions.
 
+## Where the rest lives (loads on demand)
+
+- `~/.claude/rules/code.md`: code and repo health, generated files,
+  archiving, naming, terminal colors. Loads when a source file is read or
+  edited; read it yourself before changing code if it is not in context.
+- `~/.claude/rules/docs.md`: diagrams, instruction files, doc hygiene.
+  Loads on `*.md`; read it before writing a doc, PR or report with a diagram.
+- Anything that needs Wai's input: the open-items doc, run by the
+  `open-items` skill. Use it before asking her anything.
+- Before a push to a public repo, opening a PR or issue, or rewriting
+  history: the `public-repos` skill.
+
+## Privacy essentials (always)
+
+- Nothing public (repo files, commit messages, PR or issue text) carries a
+  verbatim Wai quote, an SSH login, a server IP or private details (anyone's
+  health, job or media usage; names of private people). Write plain words
+  and a date: `(owner rule, 2026-10-31: no shown number above about 800%)`.
+  Her exact words live only in local files. The `public-leak-check`
+  pre-push hook backs this; never bypass it.
+- Secrets are never printed or committed; they live in `~/.secrets` (mode
+  600) or the store the repo already uses.
+
 ## Wai
 
 - Wai, the owner, uses **she/her**. Use it everywhere: chat, docs, commits,
@@ -35,57 +58,6 @@ and card text, changelogs and release notes, public pages, READMEs, PR and
 issue descriptions, emails), run the `humanizer:humanizer` skill (plugin
 `humanizer@humanizer`, user scope) over it, edits included. Not for messages
 to Wai, code, or commit subjects.
-
-## Open Items for Wai — the open-items doc (any repo)
-
-- **Everything that needs Wai's input goes in the doc first**, even a quick
-  one: questions, approvals and yes/no offers, checks she should do on
-  screen, commands she must run herself. The doc is a gitignored
-  `OPEN-QUESTIONS.md` at the repo root (the file keeps that name; its title
-  is "<Repo> Open Items"). Chat carries only "Needs you: item N" plus the
-  page link. Never repeat in chat what the doc holds: no task lists, status
-  tables or copies of its items.
-- **Sections, in this order:** `## Open` (decisions: each a bold-numbered
-  paragraph, `**1. ...?**`, with the cause, a labelled numbers table and
-  options A/B/C, recommended first), `## Your checks` (things to look at,
-  files to review, commands only she can run, each with what to expect),
-  `## Offers` (things Wai can say "yes" to, with the steps if she must do
-  them), then what needs nothing from her: `## In progress` (task / where
-  it stands) and `## Status that bears on the questions`. Stamp the top
-  "Updated YYYY-MM-DD HH:MM".
-- **One running number through the whole doc**, top to bottom across Open,
-  Your checks and Offers; no two items share a number. Renumber when an
-  item leaves; use those numbers in chat.
-- **Chat and page options always match:** same letters, same order, same
-  meaning. Letters run A, B, C top to bottom, never out of order; the
-  recommended option is A.
-  Rewriting a question re-letters every option and says so in chat. Before
-  acting on a letter, read it back in words in one line.
-- **Answered questions leave the doc, in two places:** Wai's exact words go
-  to the gitignored `.archaeology/answered-questions.md` (a table, newest
-  first: when, question, answer verbatim, reading taken); the decision in
-  plain project words (no quotes, no jargon, no answer codes) goes to the
-  tracked `docs/archaeology.md` (a table, newest first: when, what, why),
-  committed by path with the next ship. In a repo Wai does not own, ignore
-  the attic through `.git/info/exclude` and keep no tracked decision log.
-  The decision also goes to project memory and, where kept, the repo docs.
-- **Question numbers and option letters die with the answer.** Afterwards,
-  logs, memory, docs, code and reports name the decision in words ("the
-  boss's paths may each get a per-tier hit table"), never "1a" or "your 3D".
-  The answer log keeps her words beyond the letter itself.
-- **Publish it as an Artifact page titled "<Repo> Open Items"**, one per
-  repo, same URL every time. Render it with `~/.claude/questions-page.py
-  OPEN-QUESTIONS.md <out.html> "<version>" "<Repo> Open Items"` (both
-  positional; pass `""` for no version; out.html in the scratchpad), then
-  publish that file and keep its URL in the repo's project memory.
-  Every report ends with the open count and the link.
-- Few open at a time: batch decisions, but don't let five stack up; stale
-  questions get answered in a burst and lose context.
-
-Three things share the archaeology name: `.archaeology/` (the local,
-gitignored attic), `docs/archaeology.md` (the tracked decision log) and, in
-some repos, a tracked `ARCHAEOLOGY.md` (history of incidents and old
-designs).
 
 ## Working with Wai (any repo)
 
@@ -123,7 +95,7 @@ designs).
   calls (game-wide numbers, setup, taste), never "did you mean X?".
 - **Save Wai's decisions verbatim**, the moment they are made, in LOCAL
   files only (memory, `.archaeology/`, the open-items doc). Public files get
-  plain words and a date (see Public repos).
+  plain words and a date (see the `public-repos` skill).
 - **Check the live state before reporting it.** Before any claim about what
   is running, deployed, failed or next, check it live: the running version,
   the newest log lines since the last fix, the owning session's latest
@@ -131,142 +103,6 @@ designs).
   "failed" mark, an old log line or memory.
 - **Keep paid-for compute busy.** Queue the next job before writing up the
   last.
-
-## Code and repo health (any repo)
-
-- **Start current.** Fetch and compare with the remote (`git status -sb`)
-  first; a lagging checkout hands you stale code and rules. Submodules stay
-  at their recorded commit; never bump one in passing.
-- **Gates before every commit:** the repo's tests, lint and format;
-  shellcheck on sh/bash touched (`zsh -n` for zsh). Slow gates (type-check,
-  end-to-end, GPU) before pushing a change they cover. Where hooks are
-  tracked, run the install step on a fresh clone. Never `--no-verify`.
-- **Fix the code, not the check.** Never loosen a test, edit an expected
-  table or re-record a baseline just to get green. A change meant to alter
-  behavior or a baseline updates the test in the same commit and says why; a
-  target that is Wai's changes only on her word.
-- **Tests that can fail.** Where a suite exists, a fixed bug and a
-  must-never rule each get a test that fails without the fix; cover failure
-  paths. Fake the boundary: the suite runs with no secrets, real data, GPU,
-  network or money; an optional integration no-ops without its config.
-- **Done means seen working.** Exercise the real thing (load the page, call
-  the route, run the installed copy; on a live system only actions safe to
-  repeat) and check the effect, not the exit code. What you could not run
-  is reported as unverified, under `## Your checks` in the open-items doc.
-- **No silent success or failure.** Jobs report their real exit status and
-  log each run; errors reach the user, a log or the caller; a health check
-  must be able to fail on the failure you fear.
-- **Trap: `git apply` under `~`.** Home is itself a git repo, so `git apply`
-  in a non-repo folder under it skips every path and exits 0. Use
-  `GIT_CEILING_DIRECTORIES` or `patch -p1`, then check the result.
-- **A rule missed twice becomes a check.** Propose the cheapest one (test,
-  hook, refusing script). A test goes in unasked; a hook, settings change or
-  rule cut waits in Offers. Guard hooks fail open. Then cut the prose to a
-  line naming the check.
-- **One source of truth.** Generate the second copy of a list or value from
-  the first, or test that they agree. Checks collect cases from the code (a
-  glob, the registered routes), never a hand-kept list; docs don't repeat
-  counts the code can print.
-- **A warning lives where the edit happens:** a comment at the spot for a
-  load-bearing order, pin, timeout, matched value or kept-on-purpose code.
-  Before removing an odd-looking guard, find out why it is there.
-- **Automation fails safe.** Name its worst mistake (deleting, skipping,
-  overwriting something real); doubt takes the harmless branch. Snapshot
-  before a destructive pass. In LLM features the model proposes; code
-  validates and applies, and a reply reports only what tool results show.
-- **Closed by default.** A new service reaches the internet only through the
-  reverse proxy (bind loopback, or publish on 127.0.0.1; container tunnels
-  bind the docker bridge); existing binds change only on Wai's word. Access
-  is an allowlist: new routes, tools, sudoers lines, keys and tokens start
-  at the narrowest grant, widen on her word, and get a test where possible.
-- **Secrets stay out of git, chat and logs.** A secret lives in a file only
-  its user can read (`~/.secrets`, a root-only server file, or the store the
-  repo already uses); never move one that works or print one (no `cat`,
-  `env` dump or `bash -x` over it). Runtime and personal data sit in an XDG
-  dir or a gitignored folder; only made-up samples are committed.
-- **Dependencies are deliberate:** prefer the standard library and what the
-  repo uses; a new one says in its commit what it buys; everything imported
-  by name is a direct, locked dependency; no drive-by bumps.
-- **System changes are an owner call:** no `apt install`, system unit,
-  sudoers or driver change as a side effect. On WSL two installs break every
-  project: the PulseAudio daemon (kills WSLg audio) and Linux GPU drivers or
-  `cuda` meta-packages (the GPU comes through the Windows driver).
-- **Restart only what changed,** and check who is using a service first.
-- **Split files before about 500 lines** (own repos, source and docs; owner
-  rule, 2026-12-08) on a real seam; not generated, data or lock files.
-- **Instruction files are an index:** rules and one-line pointers; design
-  to `ARCHITECTURE.md`, history to the archaeology docs, status to the
-  open-items doc, reference tables to a doc read on demand. Under 25,000
-  characters, with a blocking check. Fix a doc the change made wrong or
-  incomplete in the same commit; never pad one for a check (a changelog or
-  decision-log line is not padding). Don't restate global rules.
-- **Short lines:** code and prose within 100 characters, markdown table rows
-  within 160, a lone URL or path exempt (owner rule, 2026-12-08), enforced
-  by `~/bin/line-length-check` in every own repo's pre-commit on staged
-  added lines, so old lines are fixed when touched.
-
-## Generated files (any repo) — edit the source, never the output
-
-A generated file (a bundle, a traced icon, a rendered diagram, the
-`/graphify` graph) changes by editing its source or generator and
-rebuilding; a hand edit is lost on the next build. Keep it out of git
-unless something needs it from the repo (a lockfile, an asset the server
-reads), and then commit it with the source change that produced it.
-`graphify-out/` is the repo's file and symbol map: regenerate it with
-`/graphify` when stale, never commit it (keep `graphify-out/` gitignored),
-and don't hand-write a file map in
-`CLAUDE.md`.
-
-## Archiving outdated files (any repo) — the attic, not the bin
-
-Don't delete completed implementation plans or one-off / migration scripts.
-MOVE them into the untracked, gitignored `.archaeology/` at the repo root
-(`plans/`, `scripts/`, with a short `README.md`; add `/.archaeology/` to
-`.gitignore`). Design SPECS stay tracked. Outright deletion only when Wai
-explicitly says so. Code your own change leaves with no caller (a helper, a
-flag, a branch) goes in that same commit; a whole script or module that only
-looks unused is never deleted on inference.
-
-## Naming (any repo) — by what it does, never by version
-
-Name a file, script or tool by its FUNCTION (`spire-deploy.sh`), never by
-its history: no `2`, `-v3`, `-new`, `-old`, `-final`, `-fixed` (owner rule,
-2026-11-16). Leave no `.bak` copy beside a tracked file either: git has the
-old version. A dated data snapshot taken before a destructive pass sits
-outside the tracked tree, where the date tells copies apart. A version belongs
-in a name only when versions
-coexist on purpose (a wire-protocol `v2` next to `v1`). A rewrite takes the
-old name (git keeps the history); a split-off file gets the name of what it
-does. A name, once given, is everywhere: a rename changes every caller,
-printout, log, doc and memory note at once.
-
-## Diagrams in docs (any repo) — mermaid or SVG, never ASCII art
-
-When text (a PR or issue description, a doc, a spec, the open-items doc, a
-report) explains a flow, a decision rule, a state change or an Old/New
-mechanism in more than a couple of sentences, add a diagram beside the
-prose without being asked; keep the prose. Skip it when the picture would
-be one yes/no branch the prose already states.
-
-- Mermaid for flows, state machines, sequences and dependency graphs,
-  inline as a `mermaid` fence (Wai's reader and GitHub render it); formulas
-  as MathJax (`$...$`). Pre-render to SVG only when the target cannot render
-  mermaid (exec-fn `scripts/render-mermaid.py`, with exec-fn's
-  `.venv/bin/python`).
-- Hand-written SVG for spatial things: geometry, layouts, wireframes.
-- Compact: flowcharts default to `flowchart LR`, one to three words per node (the renderer clips
-  past about 12 characters; break with `<br/>`), detail on edge labels.
-- No ASCII-art diagrams. Tables stay tables; an ordered list stays a list
-  (not an arrow chain).
-
-## Terminal colors (any repo) — never the 16-color palette
-
-Color terminal output (statuslines, prompts, scripts, TUIs, tmux) in
-truecolor (`38;2;r;g;b` / `48;2;r;g;b`) or 256-color indices 16–255. Never
-SGR 30–37, 90–97, 40–47, 100–107 or 256-color indices 0–15: Windows
-Terminal draws bold on a palette color as its bright variant, and schemes
-remap them. To match the scheme, send its hex as truecolor (One Half Dark
-cyan = `#56b6c2`).
 
 ## Handing Wai a file to review (WSL)
 
@@ -279,70 +115,6 @@ line:
 A real copy (Windows cannot follow a Linux symlink over `wsl.localhost`), a
 bare URL (a markdown link to `file://` is not clickable), short enough for
 one terminal line (a wrapped URL breaks ctrl+click). Re-copy after edits.
-
-## Pull requests (any repo) — docs first, drafts until Wai reviews
-
-- Before any PR exists (draft included), update every user-facing doc the
-  change makes wrong or incomplete, read it back against the code, and tick
-  the template's docs box.
-- PRs to other people's repos open as drafts until Wai has reviewed them,
-  with no issues opened or linked, until she says so.
-- When "What changed" runs past about 100 words, put a `## TL;DR` above it
-  (one or two lines on what the feature does). Match the title's form and
-  capitalization to the repo's recently merged PRs. When it helps, a PR that
-  changes what users see gets a screenshot, taken from a demo or test
-  instance with made-up data, never from her server.
-- Public text under her name (issues, PRs, comments, commits) never names
-  titles in her library, people on her server, or anything else from her own
-  usage; use generic examples. GitHub keeps edit history: get it right first.
-
-## Public repos (any repo) — private things stay local
-
-Check visibility first (`gh repo view --json visibility`; no remote yet:
-treat as public). In a public repo:
-
-- **Local only** (gitignored, still on disk): the verbatim answer log,
-  internal audit and review write-ups, agent briefs and session state
-  (`.mates/`, and `.claude/` apart from what the repo tracks on purpose: its
-  instruction file, hooks, commands, scripts), finished plans, research data
-  that labels real people. Ignoring does not untrack, and an untrack deletes
-  the file on the other host at its next pull or deploy: a local-only file
-  found tracked goes to the open-items doc first. `git ls-files -ci
-  --exclude-standard` lists candidates; most are force-added on purpose.
-- **No verbatim Wai quotes**, instruction files included: not in code
-  comments, docs, commit messages, changelogs, PR or issue text. State the
-  decision in plain words with its
-  date: `(owner rule, 2026-10-31: no shown number above about 800%)`, never
-  her exact sentence in quotation marks. Her words live only in local files
-  (`.archaeology/answered-questions.md`, memory, the open-items doc), backed
-  up to the PRIVATE repo `wai-lau/private-archaeology` (`~/.private-archaeology`,
-  nightly `sync.sh`; extra repo paths in `extra.txt`, single files in
-  `files.txt`). Before cleaning quotes out of public code, copy them into
-  that repo's `.archaeology/`; never straight into `~/.private-archaeology`,
-  which the nightly sync rebuilds from scratch.
-  This file's verbatim history is in `~/.claude/.archaeology/CLAUDE.verbatim.md`.
-- **Every repo Wai owns runs `~/bin/public-leak-check` as its pre-push hook**
-  (owner rule, 2026-12-08): it blocks owner quotes, logins/emails and named
-  people (private list `~/.config/leak-check/names.txt`) in pushes to a
-  public remote. Fix the commit, or add a visible regex to `.leak-allow`;
-  never bypass. `public-leak-check --history` verifies a history rewrite
-  before its force-push.
-- **No SSH logins, server IPs or private details in a public repo**,
-  instruction files included: keep `user@host` in `~/.secrets` and refer to
-  it by variable. Private details: anyone's health, job or media usage, and
-  the names of private people (guests, family). Public handles and credits
-  (the repo owner, a maintainer, a licensed author) and the public site URL
-  are fine. Once pushed it stays in history until rewritten.
-- **Agent instruction files stay public and tracked** (`CLAUDE.md`,
-  `AGENTS.md`); working words for the agent setup are fine there, and so are
-  the Claude co-author and session-link lines on commits (attribution, not
-  private chat; owner rule, 2026-12-08). Every other public doc (README,
-  specs, results) and every commit subject reads as plain project text: no
-  agent jargon (lead, peer, subagent, model names), no chat quotes, no
-  private paths. Don't rewrite history to remove old copies unless Wai asks.
-- **After a history rewrite**, retire or rebase every branch, worktree and
-  clone that still holds the old commits (both hosts) before anyone pushes
-  from them; a push of an old branch puts the removed details back.
 
 ## Multi-session work (any repo)
 

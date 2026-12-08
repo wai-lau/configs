@@ -73,3 +73,10 @@ bin/spire-trio
 !.config/systemd/user/tmux-boot.service
 !.githooks
 !.githooks/*
+!.claude/rules
+!.claude/rules/*
+!.claude/skills
+!.claude/skills/open-items
+!.claude/skills/open-items/*
+!.claude/skills/public-repos
+!.claude/skills/public-repos/*
