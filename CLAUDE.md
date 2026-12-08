@@ -104,10 +104,12 @@ To remove: delete the `Plugin` line, `git submodule deinit` + `git rm`, then `:P
 | `g l` | `log --oneline --graph` |
 | `g bb` | `checkout -b` |
 
-## Pre-commit Hook
+## Git Hooks
 
-`.githooks/pre-commit` runs `bin/line-length-check` on staged lines. Install it
-once per clone (both hosts): `git config core.hooksPath .githooks`.
+`.githooks/pre-commit` runs `bin/line-length-check` on staged lines;
+`.githooks/pre-push` runs `bin/public-leak-check` (owner quotes, logins, names
+from the private `~/.config/leak-check/names.txt`). Install once per clone
+(both hosts): `git config core.hooksPath .githooks`.
 
 ## Commit Messages
 
