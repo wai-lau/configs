@@ -8,15 +8,21 @@
 > project (its own git repo / package), IGNORE this file and use
 > that project's own instructions.
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with
+code in this repository.
 
 ## What This Repo Is
 
-Personal dotfiles for a WSL2/Linux + tmux + Vim environment. Tracked files are whitelisted in `.gitignore` (everything ignored by default, explicit allowlist). Vim plugins live in `.vim/bundle/` as git submodules.
+Personal dotfiles for a WSL2/Linux + tmux + Vim environment. Tracked files are
+whitelisted in `.gitignore` (everything ignored by default, explicit
+allowlist). Vim plugins live in `.vim/bundle/` as git submodules.
 
 ## Codebase Map (graphify)
 
-The file/symbol map lives in a `/graphify` knowledge graph under `graphify-out/`: open `graph.html` in a browser, or read `GRAPH_REPORT.md`. These are generated **locally and gitignored — never committed**; regenerate with `/graphify` after structural changes.
+The file/symbol map lives in a `/graphify` knowledge graph under
+`graphify-out/`: open `graph.html` in a browser, or read `GRAPH_REPORT.md`.
+These are generated **locally and gitignored — never committed**; regenerate
+with `/graphify` after structural changes.
 
 ## Host Gating (shared master across hosts)
 
@@ -80,7 +86,8 @@ To remove: delete the `Plugin` line, `git submodule deinit` + `git rm`, then `:P
 
 - `jk` → Esc in insert mode
 - `;` / `:` swapped (`;` opens command mode)
-- `}` / `"` / `?` → go-to-definition (in tab / in place / in vsplit) — language-aware via ALE or vim-go
+- `}` / `"` / `?` → go-to-definition (in tab / in place / in vsplit) —
+  language-aware via ALE or vim-go
 - `Ctrl+@` → NERDTree toggle; `Ctrl+n` → NERDTree find
 - `Ctrl+g` (visual) → search selection with `Ggrep` across same filetype
 - `Alt+hjkl` → navigate Vim/tmux panes seamlessly
@@ -96,6 +103,11 @@ To remove: delete the `Plugin` line, `git submodule deinit` + `git rm`, then `:P
 | `g fp` | `push --force-with-lease` current branch |
 | `g l` | `log --oneline --graph` |
 | `g bb` | `checkout -b` |
+
+## Pre-commit Hook
+
+`.githooks/pre-commit` runs `bin/line-length-check` on staged lines. Install it
+once per clone (both hosts): `git config core.hooksPath .githooks`.
 
 ## Commit Messages
 
