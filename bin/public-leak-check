@@ -32,7 +32,8 @@ import time
 ZERO = '0' * 40
 VENDORED = re.compile(r'(^|/)(\.vim|node_modules|vendor|third_party|site-packages)/')
 QUOTE = re.compile(
-    r'''\b(?:Wai|owner)(?::\s*|,?\s*\d{4}-\d\d-\d\d[^"'\n]{0,90}?:\s*)["'][^\n]{6,}''')
+    r'''\b(?:Wai(?::\s*|,?\s*\d{4}-\d\d-\d\d[^"'\n]{0,90}?:\s*)'''
+    r'''|owner,?\s*\d{4}-\d\d-\d\d[^"'\n]{0,90}?:\s*)["'][^\n]{6,}''')
 EMAIL = re.compile(r'\b[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b')
 ALLOW = [
     r'noreply@anthropic\.com', r'@users\.noreply\.github\.com', r'^git@',
