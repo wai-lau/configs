@@ -23,7 +23,7 @@ The file/symbol map lives in a `/graphify` knowledge graph under `graphify-out/`
 One `master` branch is shared by two hosts — no branch-per-host:
 
 - **WSL-local** workstation (`/mnt/c` present, `$SSH_CONNECTION` empty)
-- **Droplet** `$DROPLET` (over ssh/mosh, `$SSH_CONNECTION` set)
+- **Droplet** `$DROPLET` (user@host set in `~/.secrets`; over ssh/mosh, `$SSH_CONNECTION` set)
 
 Config is mostly shared; diverge ONLY where intentional, and gate
 every host-specific thing so it never runs on the wrong host:
@@ -37,7 +37,7 @@ every host-specific thing so it never runs on the wrong host:
 | `~/.secrets` (gitignored) | raw secrets / credentials (sourced by `.zshrc`) |
 | `~`-relative paths | shared paths that resolve per-host (`~/bin/...`, gitconfig keys) |
 
-Never hardcode `/home/wai` in tracked config — droplet home is `/root`.
+Never hardcode `/home/wai` in tracked config — the droplet's home differs.
 Project tooling (e.g. `voice`/hosaka) does NOT belong here; it lives in
 its own repo, symlinked into `~/bin` for global use.
 
