@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""line-length-check: keep lines short in every repo Wai owns.
+
+Limits (owner rule, 2026-12-08):
+  - 100 characters for code and prose lines
+  - 160 for a markdown table row (cells cannot wrap)
+  - exempt: a line that is one unbreakable token (a URL or path with no
+    spaces), and generated, data, lock and vendored files (see SKIP)
+
+Modes:
+  line-length-check              staged ADDED lines only (pre-commit ratchet:
+                                 old long lines pass until they are touched)
+  line-length-check --all [PATH...]  every tracked line; report, exit 1 on any
+  line-length-check --stats      count violations per file, worst first
+
+Repo override: a `.line-length` file at the repo root may hold `code=N`,
+`table=N` and extra `skip=<glob>` lines. Exit 0 clean, 1 violations.
+"""
+import fnmatch
+import os
+import re
+import subprocess
+import sys
+
+CODE, TABLE = 100, 160
+SKIP = [
+    '*.lock', '*lock.json', '*.lock.json', 'uv.lock', 'poetry.lock', 'yarn.lock',
+    '*.min.js', '*.min.css', '*.map', '*.svg', '*.json', '*.ndjson', '*.csv',
+    '*.tsv', '*.jsonl', '*.ipynb', '*.pdf', '*.png', '*.jpg', '*.gif', '*.webp',
+    '*.ico', '*.woff*', '*.ttf', '*.pem', '*.snap', '*.patch', '*.diff',
+    'graphify-out/*', 'node_modules/*', 'vendor/*', 'dist/*', 'build/*',
+    '.vim/bundle/*', '*/.vim/bundle/*', '*.plist', 'LICENSE*', '*.sql.gz',
+]
+TOKEN = re.compile(r'^\s*(?:[-*>#|]\s*)*\S+\s*\|?\s*$')
+
+
+def git(*a):
+    return subprocess.run(['git', *a], capture_output=True, text=True).stdout
+
+
+def load_config():
+    global CODE, TABLE
+    root = git('rev-parse', '--show-toplevel').strip()
+    p = os.path.join(root, '.line-length')
+    if os.path.exists(p):
+        for raw in open(p):
+            k, _, v = raw.strip().partition('=')
+            if k == 'code':
+                CODE = int(v)
+            elif k == 'table':
+                TABLE = int(v)
+            elif k == 'skip':
+                SKIP.append(v)
+
+
+def skipped(path):
+    return any(fnmatch.fnmatch(path, g) or fnmatch.fnmatch(os.path.basename(path), g)
+               for g in SKIP)
+
+
+def too_long(path, line):
+    n = len(line.rstrip('\n'))
+    if n <= CODE or TOKEN.match(line):
+        return False
+    if path.endswith('.md') and line.lstrip().startswith('|'):
+        return n > TABLE
+    return True
+
+
+def staged():
+    out = git('diff', '--cached', '-U0', '--no-color', '--diff-filter=AM')
+    path, ln = None, 0
+    for raw in out.splitlines():
+        if raw.startswith('+++ '):
+            path = raw[6:] if raw.startswith('+++ b/') else None
+        elif raw.startswith('@@'):
+            ln = int(re.search(r'\+(\d+)', raw).group(1))
+        elif raw.startswith('+') and path:
+            if not skipped(path):
+                yield path, ln, raw[1:]
+            ln += 1
+
+
+def tracked(paths):
+    files = git('ls-files', '-z', *paths).split('\0')
+    for f in filter(None, files):
+        if skipped(f) or not os.path.isfile(f):
+            continue
+        try:
+            with open(f, encoding='utf-8') as fh:
+                for i, line in enumerate(fh, 1):
+                    yield f, i, line
+        except (UnicodeDecodeError, OSError):
+            continue
+
+
+def main(argv):
+    load_config()
+    mode = argv[0] if argv else ''
+    src = tracked(argv[1:]) if mode in ('--all', '--stats') else staged()
+    bad = [(p, i, len(t.rstrip('\n'))) for p, i, t in src if too_long(p, t)]
+    if mode == '--stats':
+        counts = {}
+        for p, _, _ in bad:
+            counts[p] = counts.get(p, 0) + 1
+        for p, c in sorted(counts.items(), key=lambda x: -x[1]):
+            print(f'{c:6d} {p}')
+        print(f'{len(bad)} long lines in {len(counts)} files')
+    else:
+        for p, i, n in bad[:50]:
+            print(f'{p}:{i}: {n} chars')
+        if len(bad) > 50:
+            print(f'... and {len(bad) - 50} more')
+        if bad:
+            print(f'line-length-check: {len(bad)} line(s) too long; wrap them '
+                  f'(code/prose {CODE}, markdown table rows {TABLE}).', file=sys.stderr)
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

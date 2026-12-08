@@ -1,0 +1,14 @@
+# Decisions
+
+Newest first. Plain-words record of owner decisions about this repo and the
+global agent rules it carries.
+
+| When | Decision | Why |
+|---|---|---|
+| 2026-12-08 | Lines stay within 100 chars (table rows 160), checked on staged lines. | Long lines hide bloat and read badly in diffs. |
+| 2026-12-08 | Instruction files stay under 25,000 characters. | They load in full every session. |
+| 2026-12-08 | Own repos: push right after every commit; releases and force-pushes wait. | Origin is what the other host and deploys read. |
+| 2026-12-08 | Claude co-author and session lines stay on public commits. | Attribution, not private chat. |
+| 2026-12-08 | Split files before about 500 lines in the owner's repos. | Small files review and load better. |
+| 2026-12-08 | Clean logins, names and personal notes from other public repos, history too. | Same leak this repo had. |
+| 2026-12-07 | Quotes, a guest's identity, a profile and the droplet login left history. | The repo is public. |

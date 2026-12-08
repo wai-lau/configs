@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""pace-headroom: print the week's usage pace state (from ~/src/mates).
+
+`'on': True` means more than a day's share of headroom under the pace cap:
+fan independent work out to subagents. Missing or stale data means don't.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.expanduser('~/src/mates'))
+from mates import usage  # noqa: E402
+
+print(usage.read())

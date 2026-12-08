@@ -71,3 +71,5 @@ bin/spire-trio
 !.config/systemd/
 !.config/systemd/user/
 !.config/systemd/user/tmux-boot.service
+!.githooks
+!.githooks/*
