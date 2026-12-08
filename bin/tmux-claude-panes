@@ -94,6 +94,15 @@ def save():
     os.replace(tmp, MAP)
 
 
+def has_children(pid):
+    """True if process `pid` has a child process (or cannot be read: then never type into it)."""
+    try:
+        tasks = os.listdir(f'/proc/{pid}/task')
+        return any(open(f'/proc/{pid}/task/{t}/children').read().strip() for t in tasks)
+    except (OSError, ValueError):
+        return True
+
+
 def restore():
     try:
         rows = [l.rstrip('\n').split('\t') for l in open(MAP) if '\t' in l]
@@ -101,9 +110,13 @@ def restore():
         return
     idle, ids, qwen_shells = {}, {}, {}  # qwen_shells: window "session:window" -> idle shell panes in a mates-qwen worktree
     for line in tmux('list-panes', '-a', '-F',
-                     '#{session_name}:#{window_index}.#{pane_index}\t#{pane_current_command}\t#{pane_id}\t#{pane_current_path}').splitlines():
-        a, cmd, pid_, path = (line.split('\t') + ['', '', ''])[:4]
-        idle[a] = cmd in ('zsh', 'bash', 'sh')
+                     '#{session_name}:#{window_index}.#{pane_index}\t#{pane_current_command}\t#{pane_id}\t#{pane_current_path}'
+                     '\t#{pane_pid}').splitlines():
+        a, cmd, pid_, path, shell = (line.split('\t') + ['', '', '', ''])[:5]
+        # A shell running something is not idle: `mates` is a bash script with Claude as
+        # its child, so a lead pane reads `bash`, and typing into it put `mates` in
+        # Claude's input box (2026-12-08).
+        idle[a] = cmd in ('zsh', 'bash', 'sh') and not has_children(shell)
         ids[a] = pid_
         if idle[a] and '/.claude/worktrees/mates-qwen-' in path + '/':
             qwen_shells.setdefault(a.rpartition('.')[0], []).append(pid_)
