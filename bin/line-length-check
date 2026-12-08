@@ -30,6 +30,8 @@ SKIP = [
     '*.ico', '*.woff*', '*.ttf', '*.pem', '*.snap', '*.patch', '*.diff',
     'graphify-out/*', 'node_modules/*', 'vendor/*', 'dist/*', 'build/*',
     '.vim/bundle/*', '*/.vim/bundle/*', '*.plist', 'LICENSE*', '*.sql.gz',
+    # decision logs: one table row per decision, appended, never loaded by default
+    'docs/archaeology.md',
 ]
 TOKEN = re.compile(r'^\s*(?:[-*>#|]\s*)*\S+\s*\|?\s*$')
 
