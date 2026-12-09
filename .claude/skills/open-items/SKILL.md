@@ -22,7 +22,9 @@ description: >-
   files to review, commands only she can run, each with what to expect),
   `## Offers` (things Wai can say "yes" to, with the steps if she must do
   them), then what needs nothing from her: `## In progress` (task / where
-  it stands) and `## Status that bears on the questions`. Stamp the top
+  it stands) and `## Status that bears on the questions`, and last
+  `## Paused` for items of work Wai paused (still bold-numbered, never
+  `###` headings). Stamp the top
   "Updated YYYY-MM-DD HH:MM".
 - **One running number through the whole doc**, top to bottom across Open,
   Your checks and Offers; no two items share a number. Renumber when an
