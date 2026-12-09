@@ -47,7 +47,8 @@ Loaded when a source file is read or edited. Global core: `~/.claude/CLAUDE.md`.
   `GIT_CEILING_DIRECTORIES` or `patch -p1`, then check the result.
 - **Trap: zsh in the Bash tool.** `${PIPESTATUS[0]}` is empty (zsh uses
   `$pipestatus`, from 1): write output to a file and read `$?`. `pgrep -f`
-  and `pkill -f` match the tool's own command line.
+  and `pkill -f` match the tool's own command line. An unquoted `$var`
+  holding several lines is one word, not split: use `${=var}` or `xargs`.
 - **A rule missed twice becomes a check.** Propose the cheapest one (test,
   hook, refusing script). A test goes in unasked; a hook, settings change or
   rule cut waits in Offers. Guard hooks fail open. Then cut the prose to a

@@ -190,6 +190,10 @@ one terminal line (a wrapped URL breaks ctrl+click). Re-copy after edits.
   passes; never queue a second long run before shipping. One bad reading is
   not a regression: reproduce it before changing code. The repo's own test
   suite is separate and runs as its gates say.
+- **Long work writes to durable files.** The scratchpad is wiped on a
+  restart or reboot: catalogs, briefs and resume notes go under
+  `.archaeology/`. After a reboot, check append-only files you were
+  editing for NUL bytes.
 - **Write down measured dead ends** in the repo (what was tried, the
   numbers, why it lost) and read them before proposing a speed-up.
 - **ETAs from measurement**, never memory: file times, a timed run.

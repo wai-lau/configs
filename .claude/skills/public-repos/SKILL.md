@@ -77,3 +77,11 @@ treat as public). In a public repo:
   every host once the backup bundle verifies. GitHub still serves old
   commits by id until its Support purges them: put that request in the
   open-items doc. Forks keep their own copy: check them too.
+- **Rewrite mechanics.** Work in a clone under `~/.cache/` (the scratchpad
+  dies on reboot). The leak check reads line by line, so also scan for
+  quotes whose closing mark is on a later line (skip a template whose first
+  line ends at the opening mark). Verify on the rewritten clone itself:
+  `--history` in the real checkout also scans stashes and old agent
+  branches. Bundle only unreachable tips whose history is whole, or
+  `git bundle` aborts. Run every `gh` command with `-R owner/repo`: from the
+  wrong folder it edits another repo's PR.
