@@ -216,18 +216,6 @@ sys.stdout.write('%s\x1f%s\x1f%s\x1f%s'%(title,bg,shim,tab if title else ''))
 " 2>/dev/null)
 IFS=$'\x1f' read -r title bgc shim tabc <<<"$recap"
 
-# tmux tab = this title, in this color: pane options @cc_title / @cc_color
-# (#rrggbb) for the window-status formats in ~/.tmux.conf. No title = unset,
-# and the tab falls back to the window name.
-if [ -n "$TMUX_PANE" ] && command -v tmux >/dev/null 2>&1; then
-  if [ -n "$title" ] && [ -n "$bgc" ]; then
-    tmux set -p -t "$TMUX_PANE" @cc_title "$title" \; \
-      set -p -t "$TMUX_PANE" @cc_color "$tabc" >/dev/null 2>&1
-  else
-    tmux set -pu -t "$TMUX_PANE" @cc_title \; set -pu -t "$TMUX_PANE" @cc_color >/dev/null 2>&1
-  fi
-fi
-
 # No 16-color palette anywhere (SGR 30-37/90-97/40-47/100-107, 256 indices
 # 0-15): Windows Terminal draws bold on them as bright, and schemes remap them.
 # Inverted items are pills: text (black, or SGR $3) on color $1, an SGR color
@@ -358,8 +346,20 @@ print(n,url)
     lnk_on="\033]8;;${page}\033\\\\" lnk_off="\033]8;;\033\\\\"
   fi
 fi
+cnt=""; [[ "$n_open" =~ ^[0-9]+$ ]] && [ "$n_open" -gt 0 ] && cnt="($n_open) "
+# tmux tab = this title (with its "(N) " count), in this color: pane options @cc_title / @cc_color
+# (#rrggbb) for the window-status formats in ~/.tmux.conf. No title = unset,
+# and the tab falls back to the window name.
+if [ -n "$TMUX_PANE" ] && command -v tmux >/dev/null 2>&1; then
+  if [ -n "$title" ] && [ -n "$bgc" ]; then
+    tmux set -p -t "$TMUX_PANE" @cc_title "${cnt}${title}" \; \
+      set -p -t "$TMUX_PANE" @cc_color "$tabc" >/dev/null 2>&1
+  else
+    tmux set -pu -t "$TMUX_PANE" @cc_title \; set -pu -t "$TMUX_PANE" @cc_color >/dev/null 2>&1
+  fi
+fi
+
 [ -n "$title" ] && {
-  cnt=""; [[ "$n_open" =~ ^[0-9]+$ ]] && [ "$n_open" -gt 0 ] && cnt="($n_open) "
   pill "2;${bgc}" "${cnt}${title//%/%%}"
   title_line="${pid_seg}${lnk_on}${REPLY}${lnk_off}${effort_seg}\n"
 }
