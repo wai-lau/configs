@@ -18,16 +18,17 @@ description: >-
   tables or copies of its items.
 - **Sections, in this order:** `## Open` (decisions: each a bold-numbered
   paragraph, `**1. ...?**`, with the cause, a labelled numbers table and
-  options A/B/C, recommended first), `## Your checks` (things to look at,
-  files to review, commands only she can run, each with what to expect),
-  `## Offers` (things Wai can say "yes" to, with the steps if she must do
-  them), then what needs nothing from her: `## In progress` (task / where
+  options A/B/C, recommended first), `## Offers` (things Wai can say "yes"
+  to, with the steps if she must do them), `## Your checks` (things to look
+  at, files to review, commands only she can run, each with what to expect;
+  owner rule, 2026-12-10: Open, then Offers, then checks), then what needs
+  nothing from her: `## In progress` (task / where
   it stands) and `## Status that bears on the questions`, and last
   `## Paused` for items of work Wai paused (still bold-numbered, never
   `###` headings). Stamp the top
   "Updated YYYY-MM-DD HH:MM".
 - **One running number through the whole doc**, top to bottom across Open,
-  Your checks and Offers; no two items share a number. Renumber when an
+  Offers and Your checks; no two items share a number. Renumber when an
   item leaves; use those numbers in chat.
 - **Chat and page options always match:** same letters, same order, same
   meaning. Letters run A, B, C top to bottom, never out of order; the
