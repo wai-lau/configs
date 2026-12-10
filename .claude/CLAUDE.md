@@ -83,6 +83,10 @@ to Wai, code, or commit subjects.
   from an older doc once Wai has set a newer target. A decision in the
   decision log is settled: only Wai replaces it; a review reopens it only
   when a fact it rested on has changed, and says which.
+- **Check it yourself before asking Wai to** (owner rule, 2026-12-10). Ask her
+  to check only what you cannot: her eyes on a screen, her taste, a command
+  only she can run. Anything you can read, run or test, do, and report the
+  result.
 - **What shows on screen is where Wai checks.** Card text, UI copy, the
   board: read it before shipping. Make her check one step (a dev link or
   seeded state), not a list of steps to play through.

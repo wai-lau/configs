@@ -19,9 +19,11 @@ description: >-
 - **Sections, in this order:** `## Open` (decisions: each a bold-numbered
   paragraph, `**1. ...?**`, with the cause, a labelled numbers table and
   options A/B/C, recommended first), `## Offers` (things Wai can say "yes"
-  to, with the steps if she must do them), `## Your checks` (things to look
-  at, files to review, commands only she can run, each with what to expect;
-  owner rule, 2026-12-10: Open, then Offers, then checks), then what needs
+  to, with the steps if she must do them), `## Your checks` (only what
+  Claude cannot check itself: her eyes on a screen, her taste, a command only
+  she can run, each with what to expect; anything Claude can read, run or
+  test, it checks itself and reports the result instead (owner rule,
+  2026-12-10); order: Open, then Offers, then checks), then what needs
   nothing from her: `## In progress` (task / where
   it stands) and `## Status that bears on the questions`, and last
   `## Paused` for items of work Wai paused (still bold-numbered, never
