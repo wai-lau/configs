@@ -150,5 +150,6 @@ cyan = `#56b6c2`).
 
 Inverted colors (a pill, a badge, a reversed segment) get half-block caps:
 `▐` before and `▌` after, drawn in the pill's background color on the
-surrounding background, so the block reads rounded instead of square
-(owner rule, 2026-12-10).
+surrounding background. The caps replace the spaces around the pill (no
+extra space beside a cap): they exist to save width (owner rule,
+2026-12-10).
