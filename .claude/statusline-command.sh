@@ -321,7 +321,7 @@ if [ -n "$p" ] && [ "$p" -gt 1 ] && [ -n "$bgc" ] && [ -n "$shim" ]; then
 fi
 # Title links (OSC 8) to this repo's Open Items page. hooks/open-items-page.py
 # keeps open-items-pages.json (repo top-level -> url) current on every publish.
-# "(N) " before the title = actionable items in the repo's OPEN-QUESTIONS.md:
+# "⧉N " before the title = actionable items in the repo's OPEN-QUESTIONS.md:
 # bold-numbered "**N." paragraphs under ## Open and ## Offers (not checks).
 lnk_on="" lnk_off="" page="" n_open=0
 top=""
@@ -346,8 +346,8 @@ print(n,url)
     lnk_on="\033]8;;${page}\033\\\\" lnk_off="\033]8;;\033\\\\"
   fi
 fi
-cnt=""; [[ "$n_open" =~ ^[0-9]+$ ]] && [ "$n_open" -gt 0 ] && cnt="($n_open) "
-# tmux tab = this title (with its "(N) " count), in this color: pane options @cc_title / @cc_color
+cnt=""; [[ "$n_open" =~ ^[0-9]+$ ]] && [ "$n_open" -gt 0 ] && cnt="⧉$n_open "
+# tmux tab = this title (with its "⧉N " count), in this color: pane options @cc_title / @cc_color
 # (#rrggbb) for the window-status formats in ~/.tmux.conf. No title = unset,
 # and the tab falls back to the window name.
 if [ -n "$TMUX_PANE" ] && command -v tmux >/dev/null 2>&1; then
