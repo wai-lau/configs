@@ -131,6 +131,15 @@ A real copy (Windows cannot follow a Linux symlink over `wsl.localhost`), a
 bare URL (a markdown link to `file://` is not clickable), short enough for
 one terminal line (a wrapped URL breaks ctrl+click). Re-copy after edits.
 
+To show Wai a local file to look at (an image, a page, a PDF), open it in
+Chrome yourself: `xdg-open <path>` (WSL-only shim, `~/bin/xdg-open`). A file
+path Claude prints links as `file:///home/...`, which Windows Terminal
+refuses, so never leave her to click one (owner rule, 2026-12-10).
+
+A file Wai uploads or opens in Windows (an image, a zip, a store asset)
+goes on her Desktop, `/mnt/c/Users/wailu/Desktop/`, never Downloads (owner
+rule, 2026-12-10).
+
 ## Multi-session work (any repo)
 
 - **Name sessions by PID.** Wai tells Claude sessions apart by their claude

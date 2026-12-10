@@ -5,6 +5,7 @@ global agent rules it carries.
 
 | When | Decision | Why |
 |---|---|---|
+| 2026-12-10 | Sessions open a local file they want the owner to see in Chrome themselves (`xdg-open`), rather than leaving a file link to click. | Windows Terminal refuses the Linux file links Claude Code prints. |
 | 2026-12-10 | The open-items section of background facts is called Context and is pruned every update to what open or paused items rest on. | The old name was unclear and the section had grown into a work log. |
 | 2026-12-10 | Open-items docs list only unfinished work under In progress; a task leaves as soon as it finishes. | Finished rows piled up and hid what is still running. |
 | 2026-12-08 | Public repos carry no personal health statement about the owner, even as a project's purpose; prompt text that needs it lives in private config. | Health details are private. |
