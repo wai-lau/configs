@@ -59,7 +59,8 @@ def main():
     tabs, ids, old = [], [], []
     for row in rows:
         wid, idx, flags, cc, cur, count, title, name = (row.split('\t', 7) + [''] * 8)[:8]
-        shown = (('▐' + count + '▌ ' if count else '') + title) if cc == '1' else name
+        # A count draws as ▐N▌ before the title; ▐ takes the space after '|'.
+        shown = ((count + '▌' if count else '') + title) if cc == '1' else name
         # " N | " + name + flags + " " + the one-cell window separator
         tabs.append((len(idx) + len(flags) + 6, width(shown)))
         ids.append(wid)
