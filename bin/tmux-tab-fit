@@ -55,11 +55,11 @@ def main():
         return  # no client (detached, or tmux gone)
     rows = tmux('list-windows', '-t', sid, '-F',
                 '#{window_id}\t#{window_index}\t#{window_flags}\t#{E:@cc_tab}\t'
-                '#{@tab_w}\t#{@cc_title}\t#{window_name}').splitlines()
+                '#{@tab_w}\t#{@cc_count}\t#{@cc_title}\t#{window_name}').splitlines()
     tabs, ids, old = [], [], []
     for row in rows:
-        wid, idx, flags, cc, cur, title, name = (row.split('\t', 6) + [''] * 7)[:7]
-        shown = title if cc == '1' else name
+        wid, idx, flags, cc, cur, count, title, name = (row.split('\t', 7) + [''] * 8)[:8]
+        shown = ((count + ' ' if count else '') + title) if cc == '1' else name
         # " N | " + name + flags + " " + the one-cell window separator
         tabs.append((len(idx) + len(flags) + 6, width(shown)))
         ids.append(wid)
