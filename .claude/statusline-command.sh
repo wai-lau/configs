@@ -347,15 +347,19 @@ print(n,url)
   fi
 fi
 cnt=""; [[ "$n_open" =~ ^[0-9]+$ ]] && [ "$n_open" -gt 0 ] && cnt="⧉$n_open "
-# tmux tab = this title (with its "⧉N " count), in this color: pane options @cc_title / @cc_color
+# tmux tab = this title, in this color, with the "⧉N" count drawn inverted:
+# pane options @cc_title / @cc_color / @cc_count
 # (#rrggbb) for the window-status formats in ~/.tmux.conf. No title = unset,
 # and the tab falls back to the window name.
 if [ -n "$TMUX_PANE" ] && command -v tmux >/dev/null 2>&1; then
   if [ -n "$title" ] && [ -n "$bgc" ]; then
-    tmux set -p -t "$TMUX_PANE" @cc_title "${cnt}${title}" \; \
-      set -p -t "$TMUX_PANE" @cc_color "$tabc" >/dev/null 2>&1
+    if [ -n "$cnt" ]; then cnt_op=(set -p -t "$TMUX_PANE" @cc_count "${cnt% }")
+    else cnt_op=(set -pu -t "$TMUX_PANE" @cc_count); fi
+    tmux set -p -t "$TMUX_PANE" @cc_title "$title" \; \
+      set -p -t "$TMUX_PANE" @cc_color "$tabc" \; "${cnt_op[@]}" >/dev/null 2>&1
   else
-    tmux set -pu -t "$TMUX_PANE" @cc_title \; set -pu -t "$TMUX_PANE" @cc_color >/dev/null 2>&1
+    tmux set -pu -t "$TMUX_PANE" @cc_title \; set -pu -t "$TMUX_PANE" @cc_color \; \
+      set -pu -t "$TMUX_PANE" @cc_count >/dev/null 2>&1
   fi
 fi
 
