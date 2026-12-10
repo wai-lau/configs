@@ -5,6 +5,7 @@ global agent rules it carries.
 
 | When | Decision | Why |
 |---|---|---|
+| 2026-12-10 | Open-items docs list only unfinished work under In progress; a task leaves as soon as it finishes. | Finished rows piled up and hid what is still running. |
 | 2026-12-08 | Public repos carry no personal health statement about the owner, even as a project's purpose; prompt text that needs it lives in private config. | Health details are private. |
 | 2026-12-08 | Unasked work is limited to low-risk changes the tests cover, in every repo. | Spare time should not produce changes the owner must review. |
 | 2026-12-08 | mates public history is rewritten to remove owner quotes; test fixtures are allowed by path. | The repo is public. |

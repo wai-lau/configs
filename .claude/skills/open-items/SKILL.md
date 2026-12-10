@@ -25,7 +25,8 @@ description: >-
   test, it checks itself and reports the result instead (owner rule,
   2026-12-10); order: Open, then Offers, then checks), then what needs
   nothing from her: `## In progress` (task / where
-  it stands) and `## Status that bears on the questions`, and last
+  it stands; only unfinished work: a task leaves the moment it finishes,
+  owner rule 2026-12-10) and `## Status that bears on the questions`, and last
   `## Paused` for items of work Wai paused (still bold-numbered, never
   `###` headings). Stamp the top
   "Updated YYYY-MM-DD HH:MM".
