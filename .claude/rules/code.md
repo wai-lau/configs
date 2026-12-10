@@ -147,3 +147,8 @@ SGR 30–37, 90–97, 40–47, 100–107 or 256-color indices 0–15: Windows
 Terminal draws bold on a palette color as its bright variant, and schemes
 remap them. To match the scheme, send its hex as truecolor (One Half Dark
 cyan = `#56b6c2`).
+
+Inverted colors (a pill, a badge, a reversed segment) get half-block caps:
+`▐` before and `▌` after, drawn in the pill's background color on the
+surrounding background, so the block reads rounded instead of square
+(owner rule, 2026-12-10).
