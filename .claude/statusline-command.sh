@@ -331,7 +331,24 @@ if [ -n "$p" ] && [ "$p" -gt 1 ] && [ -n "$bgc" ] && [ -n "$shim" ]; then
     [ "$(cat "$tf" 2>/dev/null)" = "$want" ] || { printf '%s\n' "$want" > "$tf.tmp" && mv "$tf.tmp" "$tf"; }
   fi
 fi
-[ -n "$title" ] && { pill "2;${bgc}" "${title//%/%%}"; title_line="${pid_seg}${REPLY}${effort_seg}\n"; }
+# Title links (OSC 8) to this repo's Open Items page. hooks/open-items-page.py
+# keeps open-items-pages.json (repo top-level -> url) current on every publish.
+lnk_on="" lnk_off=""
+if [ -n "$title" ] && [ -f ~/.claude/open-items-pages.json ]; then
+  top=$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null)
+  [ -n "$top" ] && page=$(python3 -c '
+import json,os,sys
+print(json.load(open(os.path.expanduser("~/.claude/open-items-pages.json"))).get(sys.argv[1],{}).get("url",""))
+' "$top" 2>/dev/null)
+  # Only a plain claude.ai URL goes into the printf format below.
+  if [[ "$page" =~ ^https://claude\.ai/artifact/[A-Za-z0-9_-]+$ ]]; then
+    lnk_on="\033]8;;${page}\033\\\\" lnk_off="\033]8;;\033\\\\"
+  fi
+fi
+[ -n "$title" ] && {
+  pill "2;${bgc}" "${title//%/%%}"
+  title_line="${pid_seg}${lnk_on}${REPLY}${lnk_off}${effort_seg}\n"
+}
 
 # Hand row 2's figures to the exec-fn Exec panel's status bar (droplet only):
 # /exec-fn/api/data/term_status.json, read by routes_cc._term_status. Detached
