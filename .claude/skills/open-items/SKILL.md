@@ -26,11 +26,17 @@ description: >-
   2026-12-10); order: Open, then Offers, then checks), then what needs
   nothing from her: `## In progress` (task / where
   it stands; only unfinished work: a task leaves the moment it finishes,
-  owner rule 2026-12-10) and `## Context` (only facts an open or paused item rests on;
-  prune it every update to keep it short), and last
+  owner rule 2026-12-10) and `## Context` (only facts another item in the
+  doc rests on), and last
   `## Paused` for items of work Wai paused (still bold-numbered, never
   `###` headings). Stamp the top
   "Updated YYYY-MM-DD HH:MM".
+- **Prune In progress and Context on every update** (owner rule,
+  2026-12-11), in every open-items doc. In progress: check each row
+  against the live state (commits, running jobs, the owning session) and
+  drop or restate anything finished or stale. Context: a fact stays only
+  while an item in Open, Offers, Your checks, In progress or Paused still
+  rests on it; drop the rest.
 - **One running number through the whole doc**, top to bottom across Open,
   Offers and Your checks; no two items share a number. Renumber when an
   item leaves; use those numbers in chat.
