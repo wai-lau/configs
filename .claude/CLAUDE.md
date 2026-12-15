@@ -87,6 +87,12 @@ to Wai, code, or commit subjects.
   to check only what you cannot: her eyes on a screen, her taste, a command
   only she can run. Anything you can read, run or test, do, and report the
   result.
+- **Run it yourself; never hand Wai a command or script to run** (owner
+  rule, 2026-12-15). Start it from here, admin scripts on Windows included
+  (launch them so only the Windows "Yes" prompt is left for her; never work
+  around that prompt). Her part is a yes to anything risky or disruptive,
+  passwords, and approvals only she can give. When a step is blocked, look
+  for another allowed way first, then say plainly what is blocked.
 - **What shows on screen is where Wai checks.** Card text, UI copy, the
   board: read it before shipping. Make her check one step (a dev link or
   seeded state), not a list of steps to play through.
