@@ -4,7 +4,8 @@
 Usage: questions-page.py <OPEN-QUESTIONS.md> <out.html> [version] [page title]
 The page title defaults to "Open Questions"; pass e.g. "Spire Open Questions".
 Handles the subset the doc uses: # / ## / ### headings, pipe tables,
-paragraphs, - and 1. lists, **bold**, `code`. Then publish <out.html>
+paragraphs, - and 1. lists (items "A. ..." are choices, shown without a
+bullet), **bold**, `code`, [text](url) and bare links. Then publish <out.html>
 with the Artifact tool (same url every time).
 """
 import html
@@ -17,11 +18,50 @@ page_title = sys.argv[4] if len(sys.argv) > 4 else "Open Questions"
 lines = open(src, encoding="utf-8").read().splitlines()
 
 
+def link_label(url):
+    """What a bare link shows: #123 for a GitHub PR or issue, else the address without https://."""
+    m = re.match(r"https?://github\.com/[^/]+/[^/]+/(?:pull|issues)/(\d+)/?$", url)
+    return f"#{m.group(1)}" if m else re.sub(r"^https?://(www\.)?", "", url).rstrip("/")
+
+
+def bold(t):
+    return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
+
+
 def inline(t):
+    kept = []  # finished code and links, set aside so later rules leave them alone
+
+    def keep(h):
+        kept.append(h)
+        return f"\x00{len(kept) - 1}\x00"
+
+    def link(url, label):
+        short = ' class="short"' if len(label) <= 24 else ""  # never broken over two lines
+        return keep(f'<a{short} href="{html.escape(url)}">{label}</a>')
+
+    def bare(m):
+        url = m.group(0)
+        end = len(url.rstrip(".,;:!?\"'*"))  # sentence punctuation is not part of the address
+        while url[:end].endswith(")") and url.count(")", 0, end) > url.count("(", 0, end):
+            end = len(url[:end - 1].rstrip(".,;:!?\"'*"))
+        return link(url[:end], html.escape(link_label(url[:end]), quote=False)) + url[end:]
+
+    def code(text):
+        return keep(f"<code>{html.escape(text, quote=False)}</code>")
+
+    def repo_file(m):  # the page cannot open it: show its path
+        label, path = m.groups()
+        return label if label == path else f"{label} ({code(path)})"
+
+    t = re.sub(r"`([^`]+)`", lambda m: code(m.group(1)), t)
+    t = re.sub(r"\[([^\]]+)\]\(<?(https?://(?:[^\s()<>]|\([^\s()]*\))+)>?\)",
+               lambda m: link(m.group(2), bold(html.escape(m.group(1), quote=False))), t)
+    t = re.sub(r"\[([^\]]+)\]\(([^\s()]+)\)", repo_file, t)
+    t = re.sub(r"https?://[^\s<>\x00]+", bare, t)
     t = html.escape(t, quote=False)
-    t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
-    t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
-    t = re.sub(r"(https?://[^\s<]+)", r'<a href="\1">\1</a>', t)
+    t = bold(t)
+    while "\x00" in t:  # a link's text may hold code
+        t = re.sub(r"\x00(\d+)\x00", lambda m: kept[int(m.group(1))], t)
     return t
 
 
@@ -86,15 +126,24 @@ while i < n:
                 break
             items.append(mm.group(2))
             i += 1
-        body.append(f"<{tag}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{tag}>")
+        choices = not ordered and all(re.match(r"\**[A-Z][.):]", x) for x in items)
+        start = f'<{tag} class="choices">' if choices else f"<{tag}>"
+        body.append(start + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{tag}>")
         continue
     para = []
     while i < n and lines[i].strip() and not re.match(r"^(#{1,3}\s|\||\d+\.\s|[-*]\s)", lines[i].strip()):
         para.append(lines[i].strip())
         i += 1
-    body.append(f"<p>{inline(' '.join(para))}</p>")
+    text = " ".join(para)
+    if cur is None and re.fullmatch(r"Updated \d{4}-\d{2}-\d{2} \d{2}:\d{2}\.?", text):
+        continue  # the header already shows it
+    cls = ' class="none"' if text in ("None", "None.") else ""
+    body.append(f"<p{cls}>{inline(text)}</p>")
 if cur is not None:
     body.append("</section>")
+for j in range(len(body) - 1, 0, -1):  # an empty section says so
+    if body[j] == "</section>" and body[j - 1].startswith("<section"):
+        body.insert(j, '<p class="none">None.</p>')
 
 stamp = ""
 for ln in lines:
@@ -141,9 +190,13 @@ h1 {{ font: 600 1.75rem/1.15 var(--f-display); letter-spacing: .01em; margin: 0;
 h2 {{ font: 600 .8rem/1.2 var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0; text-wrap: balance; }}
 p, ul, ol {{ margin: 0; max-width: 68ch; }}
 ul, ol {{ padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }}
+.choices {{ list-style: none; padding-left: 0; }}
+.choices li {{ padding-left: 1.5em; text-indent: -1.5em; }}
 strong {{ font-weight: 700; }}
 code {{ font: .88em var(--f-mono); }}
-a {{ color: var(--accent); }}
+a {{ color: var(--accent); overflow-wrap: anywhere; }}
+a.short {{ white-space: nowrap; }}
+.none {{ color: var(--muted); }}
 .tbl {{ overflow-x: auto; min-width: 0; }}
 table {{ border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; background: var(--surface); }}
 th, td {{ text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--rule); }}
