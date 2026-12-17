@@ -12,6 +12,8 @@ import html
 import re
 import sys
 
+import open_items
+
 src, out = sys.argv[1], sys.argv[2]
 version = sys.argv[3] if len(sys.argv) > 3 else ""
 page_title = sys.argv[4] if len(sys.argv) > 4 else "Open Questions"
@@ -151,9 +153,7 @@ for ln in lines:
     if m:
         stamp = m.group(1)
         break
-# open questions = the bold-numbered paragraphs ("**1. ...") in the Open section
-sec = re.search(r"^## Open\s*$(.*?)(?=^## )", "\n".join(lines) + "\n## ", re.M | re.S)
-oc = len(re.findall(r"^\*\*\d+\.", sec.group(1), re.M)) if sec else 0
+oc = open_items.count("\n".join(lines))  # the same number the tab shows
 chip = f'<span class="chip chip-hot">{oc} open</span>' if oc else '<span class="chip">none open</span>'
 ver = f'<span class="meta-item">live build {html.escape(version)}</span>' if version else ""
 
@@ -203,7 +203,7 @@ th, td {{ text-align: left; vertical-align: top; padding: 7px 10px; border-botto
 th {{ font: 600 .72rem/1.2 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }}
 tr:last-child td {{ border-bottom: 0; }}
 </style>
-<main>
+<main data-open-items="{oc}">
 <header>
 <h1>{inline(title)}</h1>
 <div class="meta">{chip}<span class="meta-item">updated {html.escape(stamp)}</span>{ver}</div>

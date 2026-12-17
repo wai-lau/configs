@@ -321,32 +321,26 @@ if [ -n "$p" ] && [ "$p" -gt 1 ] && [ -n "$bgc" ] && [ -n "$shim" ]; then
 fi
 # Title links (OSC 8) to this repo's Open Items page. hooks/open-items-page.py
 # keeps open-items-pages.json (repo top-level -> url) current on every publish.
-# "⧉N " before the title = actionable items in the repo's OPEN-QUESTIONS.md:
-# bold-numbered "**N." paragraphs under ## Open and ## Offers (not checks).
-lnk_on="" lnk_off="" page="" n_open=0
+# "⧉N " before the title = the number on that page: items under Open and Offers
+# (not checks). "*" after it: the doc has changed and the page not yet
+# (open_items.py).
+lnk_on="" lnk_off="" page="" n_open=""
 top=""
 [ -n "$title" ] && top=$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null)
 if [ -n "$top" ]; then
-  read -r n_open page < <(python3 -c '
-import json,os,re,sys
-top=sys.argv[1]
-reg=os.path.expanduser("~/.claude/open-items-pages.json")
-try: url=json.load(open(reg)).get(top,{}).get("url","")
-except Exception: url=""
-n=0
-try:
-    doc=open(os.path.join(top,"OPEN-QUESTIONS.md"),encoding="utf-8").read()
-    for m in re.finditer(r"^## (Open|Offers)\b[^\n]*\n(.*?)(?=^## |\Z)",doc,re.M|re.S):
-        n+=len(re.findall(r"^\*\*\d+\.",m.group(2),re.M))
-except Exception: pass
-print(n,url)
+  IFS=$'\t' read -r n_open page < <(python3 -c '
+import os,sys
+sys.path.insert(0,os.path.expanduser("~/.claude"))
+import open_items
+n,url=open_items.label(sys.argv[1])
+print(n or "-",url,sep="\t")
 ' "$top" 2>/dev/null)
   # Only a plain claude.ai URL goes into the printf format below.
   if [[ "$page" =~ ^https://claude\.ai/artifact/[A-Za-z0-9_-]+$ ]]; then
     lnk_on="\033]8;;${page}\033\\\\" lnk_off="\033]8;;\033\\\\"
   fi
 fi
-cnt=""; [[ "$n_open" =~ ^[0-9]+$ ]] && [ "$n_open" -gt 0 ] && cnt="⧉$n_open "
+cnt=""; [[ "$n_open" =~ ^[0-9]+\*?$ ]] && cnt="⧉$n_open "
 # tmux tab = this title, in this color, with the "⧉N" count drawn inverted:
 # pane options @cc_title / @cc_color / @cc_count
 # (#rrggbb) for the window-status formats in ~/.tmux.conf. No title = unset,

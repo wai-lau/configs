@@ -42,6 +42,8 @@ bin/spire-trio
 !.claude
 !.claude/statusline-command.sh
 !.claude/questions-page.py
+!.claude/open_items.py
+!.claude/open_items_test.py
 !.claude/restart.sh
 !.claude/hooks
 !.claude/hooks/*

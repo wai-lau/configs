@@ -3,8 +3,8 @@
 
   record  (PostToolUse on the artifact publish tools): when the published page
           is an Open Items page, store repo top-level -> url + publish time in
-          ~/.claude/open-items-pages.json. The statusline reads it to link the
-          session title to the page.
+          ~/.claude/open-items-pages.json, with the page's own item count. The
+          statusline links the session title to the page and shows that count.
   stale   (Stop): when the repo's OPEN-QUESTIONS.md changed after its page was
           last published, block the stop once and ask for a republish.
 """
@@ -14,6 +14,9 @@ import re
 import subprocess
 import sys
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import open_items  # noqa: E402
 
 REG = os.path.expanduser('~/.claude/open-items-pages.json')
 URL_RE = re.compile(r'https://claude\.ai/artifact/[A-Za-z0-9_-]+')
@@ -44,6 +47,21 @@ def save(reg):
     os.replace(tmp, REG)
 
 
+def page_count(d, repo):
+    """The item count written in the page just published; the doc's when it cannot be read."""
+    ti = d.get('tool_input') or {}
+    text = ti.get('content') or ''
+    for f in ti.get('files') or []:
+        if f.get('as') == 'index.html' and f.get('path'):
+            try:
+                with open(f['path'], encoding='utf-8') as fh:
+                    text = fh.read()
+            except OSError:
+                pass
+    m = open_items.MARK.search(text)
+    return int(m.group(1)) if m else open_items.doc_count(repo)
+
+
 def record(d):
     resp = json.dumps(d.get('tool_response'))
     m = URL_RE.search(resp)
@@ -63,7 +81,7 @@ def record(d):
         repo = toplevel(d.get('cwd') or os.getcwd())
         if not repo:
             return
-    reg[repo] = {'url': url, 'published': int(time.time())}
+    reg[repo] = {'url': url, 'published': int(time.time()), 'count': page_count(d, repo)}
     save(reg)
 
 
