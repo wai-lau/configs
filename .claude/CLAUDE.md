@@ -13,6 +13,8 @@ sets only that project's code and PR conventions.
   edited; read it yourself before changing code if it is not in context.
 - `~/.claude/rules/docs.md`: diagrams, instruction files, doc hygiene.
   Loads on `*.md`; read it before writing a doc, PR or report with a diagram.
+- `~/docs/debugging.md`: how to find the cause of lag, hangs, crashes or anything
+  a restart "fixes". Read it before blaming a suspect or proposing a restart.
 - Anything that needs Wai's input: the open-items doc, run by the
   `open-items` skill. Use it before asking her anything.
 - Before a push to a public repo, opening a PR or issue, or rewriting

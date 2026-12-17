@@ -49,6 +49,9 @@ Loaded when a source file is read or edited. Global core: `~/.claude/CLAUDE.md`.
   `$pipestatus`, from 1): write output to a file and read `$?`. An
   unquoted `$var` holding several lines is one word, not split: use
   `${=var}` or `xargs`.
+- **Trap: `nvidia-smi` in WSL.** The Linux copy leaks objects in the Windows driver
+  on every run until Windows restarts. Anything that polls calls
+  `/mnt/c/Windows/System32/nvidia-smi.exe` instead (`~/docs/debugging.md`).
 - **Kill by PID, never by pattern** (owner rule, 2026-12-11): `pkill -f`
   and `pgrep -f` into `kill` match the Bash tool's own shell and kill it.
   List with `pgrep -a <name>`, then `kill <pid>`. Enforced by the
