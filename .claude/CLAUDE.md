@@ -13,8 +13,6 @@ sets only that project's code and PR conventions.
   edited; read it yourself before changing code if it is not in context.
 - `~/.claude/rules/docs.md`: diagrams, instruction files, doc hygiene.
   Loads on `*.md`; read it before writing a doc, PR or report with a diagram.
-- `~/docs/debugging.md`: how to find the cause of lag, hangs, crashes or anything
-  a restart "fixes". Read it before blaming a suspect or proposing a restart.
 - Anything that needs Wai's input: the open-items doc, run by the
   `open-items` skill. Use it before asking her anything.
 - Before a push to a public repo, opening a PR or issue, or rewriting
@@ -222,6 +220,31 @@ rule, 2026-12-10).
 - **Write down measured dead ends** in the repo (what was tried, the
   numbers, why it lost) and read them before proposing a speed-up.
 - **ETAs from measurement**, never memory: file times, a timed run.
+
+## Finding the cause of lag, hangs and crashes (any machine)
+
+Learned from a PC that kept slowing down until restarted (2026-12-16).
+
+- **Ask what is piling up.** If a restart fixes it and it creeps back,
+  something grows with uptime. List what can grow (handles, threads, kernel
+  memory by tag, queues) and count it twice, minutes apart, first.
+- **Test a suspect before blaming it:** pause it, measure, resume, measure,
+  before any reinstall, rollback or restart. Then run it 20 to 60 times and
+  divide the growth by the runs.
+- **What makes it worse may not be the cause.** A heavy job can expose a
+  pile-up made by something tiny that runs often. Suspect the tools that
+  watch: monitoring polls all day.
+- **"Can't see inside it" is not an answer.** A closed driver still leaves
+  counters, traces, crash dumps and often open source for a relative.
+- **Same symptom, maybe two faults.** Check for a crash before saying the old
+  problem is back; the dump usually names the module.
+- **Growth that drops when a program closes is use, not a leak.**
+- **Before calling it fixed,** measure under the same load for longer than it
+  took to show, and say what is measured and what is inferred: a restart
+  clears many things at once. Write down suspects ruled out, with numbers.
+- **Known trap:** WSL's Linux `nvidia-smi` leaves about 26 objects in the
+  Windows driver per run until Windows restarts (1.4 million in 22 hours).
+  Pollers call `/mnt/c/Windows/System32/nvidia-smi.exe` (0 to 2 per run).
 
 ## emet data wall
 
