@@ -14,7 +14,10 @@ REMINDER = (
     'cancel one, even if it interrupted you or raises a different issue. '
     'Handle it, then resume every earlier open task without being asked. '
     'Drop a task only when Wai says to (drop / stop / forget it / nvm) or this '
-    'message contradicts it. End the turn naming each task still open, unless the repo keeps an open-items doc: then the doc holds them and chat only links it (never duplicate it).'
+    'message contradicts it. End the turn naming each task still open, '
+    'unless the repo keeps an open-items doc: then the doc holds them (never '
+    'duplicate it), and chat links its page only when an open question, an '
+    'offer or a check waits on Wai.'
 )
 
 print(json.dumps({'hookSpecificOutput': {

@@ -43,8 +43,12 @@ sets only that project's code and PR conventions.
 - Never write "nothing needs you", "you are not needed" or variants. When
   nothing awaits Wai, say "No blockers." or "Nothing to report."
 - Links and action items go at the BOTTOM of every message, after the body:
-  the open-items link, other page links, what Wai should do next. This
+  the open-items link (only when something waits on Wai, see the next
+  rule), other page links, what Wai should do next. This
   overrides any output style that says to lead with the next action.
+- **Link the open-items page only when something on it waits on Wai** (owner
+  rule, 2026-12-17): an open question, an offer or a check for her. When it
+  holds only In progress, preferences or context, leave the link out.
 - Before/after comparisons label the sides **Old** and **New**, never "Now"
   and "New" (the pair is hard to tell apart).
 - Plain words and labelled tables. No internal names (variant codes, knob

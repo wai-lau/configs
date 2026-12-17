@@ -64,7 +64,9 @@ description: >-
   publish that file and keep its URL in the repo's project memory.
   `hooks/open-items-page.py` records each publish (the statusline title
   links to the page) and blocks a stop while the doc is newer than the page.
-  Every report ends with the open count and the link.
+  A report ends with the open count and the link only when something waits on
+  Wai: an open question, an offer or a check. With only In progress,
+  preferences or context on the page, no link (owner rule, 2026-12-17).
 - Few open at a time: batch decisions, but don't let five stack up; stale
   questions get answered in a burst and lose context.
 
