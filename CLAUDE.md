@@ -55,8 +55,6 @@ Operational deep-dives for this environment live in `docs/` (committed):
   OSC52 through WT + nested tmux + SSH; why `~/bin/tmux-osc52` exists.
 - [`docs/shift-enter-csiu.md`](docs/shift-enter-csiu.md) — Shift+Enter
   via CSI u through WT + tmux + SSH.
-- [`docs/debugging.md`](docs/debugging.md) — finding the cause of lag,
-  hangs and crashes; the WSL `nvidia-smi` leak.
 
 ## Adding a New Dotfile to Tracking
 
