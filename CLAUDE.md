@@ -111,10 +111,6 @@ To remove: delete the `Plugin` line, `git submodule deinit` + `git rm`, then `:P
 from the private `~/.config/leak-check/names.txt`). Install once per clone
 (both hosts): `git config core.hooksPath .githooks`.
 
-## Commit Messages
-
-Always invoke `/caveman:caveman-commit` skill before writing commit messages.
-
 ## Pushing
 
 Always `git push` after committing in this repo — never leave commits

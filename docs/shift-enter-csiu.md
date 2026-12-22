@@ -9,7 +9,7 @@ Claude Code reads this as newline-in-prompt without submitting.
 ## Windows Terminal `settings.json`
 
 Path:
-`/mnt/c/Users/me/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json`
+`/mnt/c/Users/<you>/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json`
 
 ```json
 {

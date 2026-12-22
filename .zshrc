@@ -24,6 +24,7 @@ precmd() {
 source $HOME/.alias.zsh
 source $HOME/.local.zsh
 [ -f ~/.secrets ] && source ~/.secrets
+[ -f ~/.claude/private.zsh ] && source ~/.claude/private.zsh
 
 # PATH
 export GOPATH=$HOME/go
@@ -75,6 +76,9 @@ command -v pass >/dev/null && export GH_TOKEN=$(pass show github/token)
 # Interactive claude wrapper: auto-update, then launch with ~/.claude/private.md
 # as appended system prompt. Skip both for `claude -p` / `claude --print`.
 claude() {
+    # A private, untracked file may send some folders to another launcher.
+    if (( $+functions[private_claude_here] )) && private_claude_here; then
+        private_claude "$@"
         return
     fi
     local arg has_p=0
@@ -169,7 +173,7 @@ export OLLAMA_API_BASE=http://127.0.0.1:11434
 export OLLAMA_CONTEXT_LENGTH=8192
 
 # caveman plugin default intensity (highest-priority resolver source)
-export CAVEMAN_DEFAULT_MODE=ultra
+export CAVEMAN_DEFAULT_MODE=off
 
 # pace-snooze ? (status): zsh would glob the bare `?`, so no globbing for this command
 alias pace-snooze='noglob pace-snooze'
