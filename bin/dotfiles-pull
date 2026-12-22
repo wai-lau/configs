@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# dotfiles-pull: bring the dotfiles checkout in $HOME up to origin/master, fast-forward only.
+# dotfiles-pull: bring this host's config checkouts up to their origin, fast-forward only: the
+# dotfiles in $HOME and, where it is cloned, the private agent setup in ~/.claude.
 # Run from cron on the droplet before its morning jobs (04:50; the exec-fn crons start at 05:00),
 # so hooks and the statusline match the WSL host. Local edits are stashed and put back
 # (--autostash). A pull that cannot fast-forward or re-apply them stops, logs, and alerts via
@@ -7,10 +8,16 @@
 set -uo pipefail
 log="$HOME/.local/state/dotfiles-pull.log"
 mkdir -p "${log%/*}"
-if out=$(git -C "$HOME" pull --ff-only --autostash -q 2>&1); then
-  echo "$(date '+%F %T') ok $(git -C "$HOME" log --oneline -1)" >>"$log"
-else
-  echo "$(date '+%F %T') FAILED: $out" >>"$log"
-  command -v notify >/dev/null 2>&1 && notify "dotfiles-pull failed on $(hostname): ${out:0:300}"
-  exit 1
-fi
+rc=0
+for repo in "$HOME" "$HOME/.claude"; do
+  [ -d "$repo/.git" ] || continue
+  if out=$(git -C "$repo" pull --ff-only --autostash -q 2>&1); then
+    echo "$(date '+%F %T') ok $repo $(git -C "$repo" log --oneline -1)" >>"$log"
+  else
+    echo "$(date '+%F %T') FAILED $repo: $out" >>"$log"
+    command -v notify >/dev/null 2>&1 &&
+      notify "dotfiles-pull failed on $(hostname) in $repo: ${out:0:300}"
+    rc=1
+  fi
+done
+exit "$rc"
