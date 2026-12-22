@@ -20,7 +20,6 @@ never committed by accident.
 | `.tmux.conf` | tmux — Alt+hjkl pane nav, OSC52 clipboard, CSI u keys, TPM |
 | `.tmux-off.conf` | Nested-tmux toggle target (outer bindings off via `M-q`) |
 | `.gitconfig` | Git aliases and SSH-signing config |
-| `.claude/` | Claude Code statusline + instructions |
 | `.vim/bundle/*` | Vim plugins as git submodules (21, Vundle-managed) |
 | `docs/` | Operational deep-dives (see below) |
 
@@ -71,8 +70,6 @@ Secrets are never committed — `.zshrc` sources a gitignored
 - `@` -> `cd ~/src` or fuzzy `~/src/<match>`; `@pr` opens the current
   branch's PR (or compare page); `swo` recovers Vim swap files;
   `rubylint` runs `rubocop -a` on changed Ruby files.
-- `claude` wrapper injects `~/.claude/private.md` as an appended system
-  prompt for interactive sessions only.
 
 ### git aliases
 
