@@ -36,7 +36,7 @@ every host-specific thing so it never runs on the wrong host:
 
 | Mechanism | Use for |
 |-----------|---------|
-| `[[ -d /mnt/c ]]` | WSL/Windows-interop only (`clip.exe`, Windows `$BROWSER`, Obsidian) |
+| `[[ -d /mnt/c ]]` | WSL/Windows-interop only (`clip.exe`, Windows `$BROWSER`) |
 | `[ -z "$SSH_CONNECTION" ]` | outer-host-only tmux (nested `M-q` toggle) |
 | `[[ -d <path> ]]` presence | optional tooling (linuxbrew, project dirs) |
 | `command -v <tool>` | tool-dependent lines (`pass`/`GH_TOKEN`) |
@@ -58,7 +58,7 @@ Operational deep-dives for this environment live in `docs/` (committed):
 
 ## Adding a New Dotfile to Tracking
 
-`.gitignore` whitelists everything. To track a new file, add an explicit `!` rule:
+`.gitignore` ignores everything by default. To track a new file, add an explicit `!` rule:
 
 ```
 !.newfile
