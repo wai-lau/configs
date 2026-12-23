@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""mermaid-fix: make the mermaid diagrams in markdown files readable where they are read.
+
+Chrome's Markdown Viewer hides `<br/>` inside code blocks, so a chart with HTML labels
+(mermaid's default) loses its line breaks and cuts text off. LABELS turns them into
+plain SVG text, which every viewer draws the same; GitHub takes it too.
+
+  mermaid-fix FILE...          add LABELS to each chart lacking it, report charts too wide
+  mermaid-fix --check FILE...  report only, change nothing; exit 1 on any finding
+  mermaid-fix --hook           a Claude PostToolUse hook: check the .md files just written
+
+A left-to-right chart wider than MAX_PX is shrunk to the page until its text is too small
+to read: use `flowchart TD`, split it, or shorten its labels. The width is an estimate.
+"""
+import json
+import os
+import re
+import sys
+import time
+
+LABELS = ('%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false},',
+          '  "themeCSS": ".edgeLabel rect {opacity: 1}"}}%%')
+MAX_PX = 1250  # the page is about 850 wide, so 16 px text shows at about 11
+CHAR, PAD, GAP = 7.6, 16, 50  # px: a letter, a node's padding, the space between two nodes
+FENCE = re.compile(r'^([ \t]*)```[ \t]*mermaid[ \t]*$')
+KIND = re.compile(r'^\s*(flowchart|graph|stateDiagram(?:-v2)?|classDiagram)\b[ \t]*(\w*)')
+NODE = re.compile(r'([\w.-]*\w)\s*(?:@\{[^}]*\}|([\[({>]+[/\\]?)("[^"]*"|[^\])}|]*)[/\\]?[\])}]+)?'
+                  r'(?::::\w+)?')
+LINK = re.compile(r'\s*(?:<?(?:--|==|-\.)\s*(?P<a>"[^"]*"|[^\s\->=.|][^|]*?)\s*(?:-->|==>|\.->|---)'
+                  r'|<?(?:-{2,}|={2,}|-\.+-)[>xo]?(?:\s*\|(?P<b>[^|]*)\|)?)\s*')
+
+
+def text_px(label):
+    lines = re.split(r'<br\s*/?>|\\n', (label or '').strip().strip('"'))
+    return max(len(re.sub(r'<[^>]*>', '', x).strip()) for x in lines) * CHAR
+
+
+def links(line, size):
+    """The (from, to, label px) links on one line; node widths go into size."""
+    pos, prev, label, out = len(line) - len(line.lstrip()), [], None, []
+    while pos < len(line):
+        group = []
+        while m := NODE.match(line, pos):
+            if m.group(2) or m.group(1) not in size:
+                size[m.group(1)] = text_px(m.group(3) or m.group(1)) + PAD
+            group.append(m.group(1))
+            pos = m.end()
+            amp = re.match(r'\s*&\s*', line[pos:])
+            if not amp:
+                break
+            pos += amp.end()
+        if not group:
+            break
+        out += [(a, b, label) for a in prev for b in group if label is not None]
+        m = LINK.match(line, pos)
+        if not m:
+            break
+        prev, label, pos = group, text_px(m.group('a') or m.group('b') or ''), m.end()
+    return out
+
+
+def width(body):
+    """Estimated natural width of a left-to-right chart: its longest chain of columns."""
+    size, edges = {}, []
+    for line in body:
+        if not re.match(r'\s*(%%|subgraph|end\b|direction|style|class|click|linkStyle)', line):
+            edges += links(line, size)
+    col, seen = dict.fromkeys(size, 0), {}
+    for a, b, _ in edges:
+        seen.setdefault(a, []).append(b)
+
+    def reaches(a, b, been):
+        return a == b or any(n not in been and (been.add(n) or reaches(n, b, been))
+                             for n in seen.get(a, []))
+    kept, seen = [], {}
+    for e in edges:  # a link back to an earlier node adds no column
+        if not reaches(e[1], e[0], set()):
+            kept.append(e)
+            seen.setdefault(e[0], []).append(e[1])
+    for _ in size:
+        for a, b, _px in kept:
+            col[b] = max(col[b], col[a] + 1)
+    cols, gaps = {}, {}
+    for n, c in col.items():
+        cols[c] = max(cols.get(c, 0), size[n])
+    for a, _b, px in kept:
+        gaps[col[a]] = max(gaps.get(col[a], 0), px + GAP)
+    return int(sum(cols.values()) + sum(gaps.values()))
+
+
+def scan(text):
+    """(fixed text, [(line number, problem)]) for one markdown file."""
+    lines, out, found, i = text.split('\n'), [], [], 0
+    while i < len(lines):
+        out.append(lines[i])
+        m = FENCE.match(lines[i])
+        i += 1
+        if not m:
+            continue
+        end = next((k for k in range(i, len(lines)) if lines[k].strip() == '```'), len(lines))
+        body = lines[i:end]
+        kind = next((k for k in map(KIND.match, body) if k), None)
+        if kind and 'htmlLabels' not in '\n'.join(body):
+            if any('%%{' in x for x in body) or body[0].strip() == '---':
+                found.append((i, 'has its own settings: add "htmlLabels": false to them'))
+            else:
+                found.append((i, 'line breaks are lost and text is cut off'))
+                out += [m.group(1) + x for x in LABELS]
+        if kind and kind.group(1) in ('flowchart', 'graph') and kind.group(2) in ('LR', 'RL'):
+            px = width(body[body.index(kind.string) + 1:])
+            if px > MAX_PX:
+                found.append((i, f'about {px} px wide (limit {MAX_PX}), so its text shrinks: '
+                                 'use TD, split it or shorten the labels'))
+        out += body
+        i = end
+    return '\n'.join(out), found
+
+
+def hook():
+    d = json.load(sys.stdin)
+    ti = d.get('tool_input') or {}
+    names = [ti['file_path']] if ti.get('file_path') else re.findall(
+        r'[^\s\'"<>|;&()=]+\.md\b', ti.get('command') or '')
+    bad = []
+    for n in dict.fromkeys(names):
+        p = os.path.join(d.get('cwd') or '.', os.path.expanduser(n))
+        if not p.endswith('.md') or not os.path.isfile(p):
+            continue
+        if ti.get('command') and time.time() - os.path.getmtime(p) > 60:
+            continue  # the command only read it
+        with open(p, encoding='utf-8', errors='replace') as f:
+            bad += [f'{p}:{ln}: {why}' for ln, why in scan(f.read())[1]]
+    if bad:
+        print('mermaid diagrams that will not read well (owner rule, 2026-12-23):\n'
+              + '\n'.join(bad) + '\nRun `mermaid-fix FILE` for lost line breaks; '
+              'fix a too-wide chart by hand.', file=sys.stderr)
+        return 2
+    return 0
+
+
+def main(argv):
+    if argv == ['--hook']:
+        return hook()
+    check, files = '--check' in argv, [a for a in argv if a != '--check']
+    if not files:
+        print(__doc__)
+        return 2
+    left = 0
+    for p in files:
+        with open(p, encoding='utf-8', newline='') as f:
+            text = f.read()
+        fixed, found = scan(text)
+        if not check and fixed != text:
+            with open(p, 'w', encoding='utf-8', newline='') as f:
+                f.write(fixed)
+            n = fixed.count(LABELS[0]) - text.count(LABELS[0])
+            print(f'{p}: fixed the labels of {n} chart(s)')
+            found = scan(fixed)[1]
+        left += len(found)
+        for ln, why in found:
+            print(f'{p}:{ln}: {why}')
+    return 1 if left else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
