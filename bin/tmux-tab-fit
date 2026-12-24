@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Fit tmux tabs to the status bar: cut only the longest names, with "…".
+"""Fit tmux tabs to the status bar: hide the clock, then cut the longest names, with "…".
 
 Sets a width cap @tab_w on every window of the client's session, read by the
-window-status formats in ~/.tmux.conf. Short names stay whole; the cap is the
-largest one that lets every tab fit beside status-right (never under 3). All
-names fit -> no cap. Run by tmux: #() in status-left (every status-interval)
-and the client-resized / window-linked / window-unlinked hooks.
+window-status formats in ~/.tmux.conf. When the whole names do not fit beside
+the clock, @clock_off hides it. Short names stay whole; the cap is the largest
+one that lets every tab fit (never under 1). All names fit -> no cap. Run by
+tmux: #() in status-left (every status-interval) and the client-resized /
+window-linked / window-unlinked hooks.
 
 Usage: tmux-tab-fit [client-tty]
 """
@@ -14,7 +15,7 @@ import subprocess
 import sys
 
 NO_CAP = 999
-MIN_CAP = 3
+MIN_CAP = 1
 
 
 def tmux(*args):
@@ -45,11 +46,20 @@ def cap_for(tabs, room):
     return lo
 
 
+def fit(tabs, room, clock):
+    """(hide the clock?, cap): the clock shows only while no name is cut beside it."""
+    if cap_for(tabs, room - clock) == NO_CAP:
+        return False, NO_CAP
+    # Alone on the bar, the tabs also take the gap before the clock and the last separator.
+    return True, cap_for(tabs, room + 2)
+
+
 def main():
     client = ['-c', sys.argv[1]] if len(sys.argv) > 1 and sys.argv[1] else []
-    info = tmux('display', *client, '-p', '#{client_width}\t#{session_id}\t#{T:status-right}')
+    info = tmux('display', *client, '-p', '#{client_width}\t#{session_id}\t#{@clock_off}\t'
+                '#{T:@clock}\t#{T:status-right}')
     try:
-        cw, sid, right = info.rstrip('\n').split('\t', 2)
+        cw, sid, off, clock, right = info.rstrip('\n').split('\t', 4)
         cw = int(cw)
     except ValueError:
         return  # no client (detached, or tmux gone)
@@ -69,8 +79,12 @@ def main():
         old.append(cur)
     if not tabs:
         return
-    cap = str(cap_for(tabs, cw - width(right) - 1))
-    cmd = []
+    clock = width(clock)
+    other = width(right) - (0 if off else clock)  # status-right beside the clock
+    hide, cap = fit(tabs, cw - other - 1, clock)
+    cap, cmd = str(cap), []
+    if hide != bool(off):
+        cmd += ['set', '-t', sid, '@clock_off', '1' if hide else '', ';']
     for wid, cur in zip(ids, old):
         if cur != cap:
             cmd += ['set', '-w', '-t', wid, '@tab_w', cap, ';']
