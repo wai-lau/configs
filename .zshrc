@@ -103,7 +103,14 @@ claude() {
     # Qwen panes, crash resume, terminal reset (owner rule,
     # 2026-11-18). Arguments, anywhere else, or a Qwen worktree: plain
     # claude below. `command claude` is always plain.
+    # In ~/src itself mates starts the CEO, which manages the chats of the folders
+    # in it (owner rule, 2026-12-24); a mates too old to have one is left alone.
     local top
+    if (( $# == 0 )) && [[ "$PWD" == "$HOME/src" && ! -e .git ]] \
+        && [[ -f "${${:-$HOME/bin/mates}:A:h:h}/mates/ceo.md" ]]; then
+        "$HOME/bin/mates"
+        return
+    fi
     if (( $# == 0 )) && [[ -z "${MATES_LEAD:-}" ]] && [[ -x "$HOME/bin/mates" ]] \
         && top=$(git rev-parse --show-toplevel 2>/dev/null) \
         && [[ "$top" == "$HOME"/src/?* && "$top" != */.claude/worktrees/* ]]; then
