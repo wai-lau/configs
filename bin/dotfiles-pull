@@ -2,9 +2,10 @@
 # dotfiles-pull: bring this host's config checkouts up to their origin, fast-forward only: the
 # dotfiles in $HOME and, where it is cloned, the private agent setup in ~/.claude.
 # Run from cron on the droplet before its morning jobs (04:50; the exec-fn crons start at 05:00),
-# so hooks and the statusline match the WSL host. Local edits are stashed and put back
-# (--autostash). A pull that cannot fast-forward or re-apply them stops, logs, and alerts via
-# `notify` when that command exists; nothing is forced.
+# so hooks and the statusline match the WSL host. That host also runs it here over ssh within
+# minutes of pushing a change; the cron run is the fallback for when it is off. Local edits are
+# stashed and put back (--autostash). A pull that cannot fast-forward or re-apply them stops,
+# logs, and alerts via `notify` when that command exists; nothing is forced.
 set -uo pipefail
 log="$HOME/.local/state/dotfiles-pull.log"
 mkdir -p "${log%/*}"
