@@ -31,6 +31,9 @@ One `master` branch is shared by two hosts — no branch-per-host:
 - **WSL-local** workstation (`/mnt/c` present, `$SSH_CONNECTION` empty)
 - **Droplet** `$DROPLET` (user@host set in `~/.secrets`; over ssh/mosh, `$SSH_CONNECTION` set)
 
+The droplet follows this computer by itself: it pulls `~` and `~/.claude` within about
+5 minutes of a push and gets the plugin choices too, so change plugins here.
+
 Config is mostly shared; diverge ONLY where intentional, and gate
 every host-specific thing so it never runs on the wrong host:
 
