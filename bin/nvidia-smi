@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Under WSL, answer with the Windows nvidia-smi: each run of the Linux one leaves
+# about 26 objects in the Windows driver until Windows restarts (owner's rule for
+# pollers; 1.4 million had piled up in 22 hours). ~/bin comes before
+# /usr/lib/wsl/lib in PATH, so a plain `nvidia-smi` lands here. For the Linux one,
+# give its full path. Elsewhere this runs the next nvidia-smi in PATH.
+win=/mnt/c/Windows/System32/nvidia-smi.exe
+if [ -e "$win" ]; then
+  set -o pipefail
+  "$win" "$@" | sed -u 's/\r$//'
+  exit
+fi
+me=$(readlink -f "$0")
+IFS=:
+for d in $PATH; do
+  [ -x "$d/nvidia-smi" ] && [ "$(readlink -f "$d/nvidia-smi")" != "$me" ] \
+    && exec "$d/nvidia-smi" "$@"
+done
+echo "nvidia-smi: not found" >&2
+exit 127
