@@ -59,7 +59,9 @@ Secrets are never committed — `.zshrc` sources a gitignored
 ### tmux
 
 - `Alt-hjkl` pane nav forwarded to Vim when Vim is the active pane.
-- `Alt-;` / `Alt-'` split; `Alt-1..0` window select; `Alt-z` reorder.
+- `Alt-;` / `Alt-'` split; `Alt-1..0` window select; `Alt-s` / `Alt-Shift-s`
+  next / previous window.
+- `Alt-a` / `Alt-x` move the window to the front / the end; `Alt-z` renumber.
 - Drag-to-copy emits OSC52 straight to the client tty (reliable across
   nested tmux + WSL + SSH); see `docs/`.
 - `continuum` auto-save/restore; windows/panes 1-indexed.
