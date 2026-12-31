@@ -93,6 +93,8 @@ claude() {
         command claude "$@"
         return
     fi
+    # The tmux tab shows the project's three letters from the start.
+    [[ -x "$HOME/bin/tmux-tab-code" ]] && "$HOME/bin/tmux-tab-code"
     # Auto-update before every interactive launch so this session runs the
     # latest build (~2s when already current). Background updater is off
     # (autoUpdates=false in ~/.claude.json), so this is the only update path.

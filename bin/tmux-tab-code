@@ -1,0 +1,13 @@
+#!/bin/bash
+# Name this pane's tmux tab after its project before Claude starts: the three letters its open
+# items have (`~/.claude/issue.py code`). The statusline later adds the color and the item count.
+# A folder with no code changes nothing, so the tab shows the session's title once it has one.
+#
+# Usage: tmux-tab-code [DIR]     (from the claude() wrapper in ~/.zshrc and from mates)
+[ -n "${TMUX_PANE:-}" ] || exit 0
+code=$(python3 ~/.claude/issue.py code "${1:-$PWD}" 2>/dev/null)
+[[ "$code" =~ ^[A-Z][A-Z0-9]{2}$ ]] || exit 0
+# -o -q: a color the statusline has set stays.
+tmux set -p -t "$TMUX_PANE" @cc_title "$code" \; \
+  set -poq -t "$TMUX_PANE" @cc_color '#bcbcbc' 2>/dev/null
+exit 0
