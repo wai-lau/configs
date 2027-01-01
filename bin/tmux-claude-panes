@@ -20,7 +20,7 @@ fresh (or retype its huge wrapper argv). Instead:
            kills session 0 and leaves none, so a fresh `tmux` exits at once.
            Drop empty saves and point `last` at the newest one with panes.
 """
-import glob, json, os, subprocess, sys
+import glob, json, os, shutil, subprocess, sys
 
 DIR = os.path.expanduser('~/.local/share/tmux/resurrect')
 MAP = os.environ.get('TMUX_CLAUDE_PANES_MAP') or os.path.join(DIR, 'claude-panes.tsv')  # override: tests
@@ -130,6 +130,19 @@ def restore():
             tmux('send-keys', '-t', ids[a], 'mates', 'Enter')  # by id: the kills renumber indexes
         else:
             tmux('send-keys', '-t', ids[a], f'claude --resume {sid}', 'Enter')
+    past_resume_question()
+
+
+def past_resume_question():
+    """An old, big conversation first asks how to resume, and waits for a key. `mates resumed`
+    takes the summary in each chat that does, for 5 minutes, in the background."""
+    exe = shutil.which('mates') or os.path.expanduser('~/bin/mates')
+    log = os.path.expanduser('~/.local/state/mates/resumed.log')
+    if not os.access(exe, os.X_OK) or not os.path.isdir(os.path.dirname(log)):
+        return  # a host without mates
+    with open(log, 'a') as fh:
+        subprocess.Popen([exe, 'resumed'], cwd=os.path.expanduser('~'), stdin=subprocess.DEVNULL,
+                         stdout=fh, stderr=fh, start_new_session=True)
 
 
 if __name__ == '__main__':
